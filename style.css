@@ -4,7 +4,8 @@
 :root{--rosso:#b3150f;--giallo:#ffd23a;--carta:#fbf3e0;--notte:#17120f;--sign:#fbfbf6;color-scheme:dark}
 *{box-sizing:border-box;margin:0}
 [hidden]{display:none!important}
-html,body{height:100%;overflow:hidden;background:var(--notte);color:var(--carta);font:500 18px/1.35 BC,"Arial Narrow",sans-serif;-webkit-user-select:none;user-select:none;touch-action:none}
+html,body{height:100%;overflow:hidden;background:var(--notte);color:var(--carta);font:500 18px/1.35 BC,"Arial Narrow",sans-serif;-webkit-user-select:none;user-select:none;touch-action:manipulation}
+#gl,#hud,#touch,#map{touch-action:none}
 #gl{position:fixed;inset:0;width:100%;height:100%;display:block}
 button,select{font:inherit;color:inherit;cursor:pointer}
 button{border:0;background:rgba(23,18,15,.72);padding:.55em 1em;border-radius:4px}
@@ -68,13 +69,24 @@ footer{font-size:14px;opacity:.72;margin-top:auto;padding-top:12px}footer a{colo
 .touch #mini{width:120px;height:120px;bottom:auto;top:14px}.touch #street{bottom:auto;top:16px;left:152px}.touch #dial{width:190px;height:153px;bottom:112px}
 
 #map{position:fixed;inset:0;z-index:12;background:#efe7d3}#map canvas{width:100%;height:100%;display:block;cursor:grab}
-#mapinfo{position:absolute;left:16px;top:16px;width:270px;background:rgba(23,18,15,.92);padding:14px 16px;display:flex;flex-direction:column;gap:8px}#mapinfo b{font-size:24px;line-height:1.1}#mapinfo p{font-size:16px}#mapinfo button{background:#4a3b32;text-align:left}#mapinfo #mapgo,#mapinfo #mapnav{background:var(--rosso)}#map small{position:absolute;right:8px;bottom:6px;color:#333;background:rgba(255,255,255,.7);padding:0 6px;font-size:13px}
-#result{position:fixed;inset:0;z-index:11;background:rgba(23,18,15,.82);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:20px}#result h2{font:italic 800 clamp(56px,10vw,130px)/.9 BC;color:var(--giallo)}#result p{font-size:24px}#result ol{padding:0;list-style-position:inside;font-size:20px;font-variant-numeric:tabular-nums;text-align:left}#result .row{justify-content:center}#result button{font-size:22px}
-@media(max-width:760px),(max-height:520px){#menu{grid-template:auto auto auto/1fr;background:linear-gradient(transparent 0,transparent 30vh,rgba(23,18,15,.94) 52vh);overflow:auto;touch-action:pan-y}#menu nav{grid-area:auto;overflow:visible}#garage{padding-top:16vh}#garage dl{display:none}#menu header p{font-size:17px}#racebox b{font-size:36px}#racebox{top:58px;font-size:16px}#racebox .t{font-size:20px}}
+#mapinfo{position:absolute;left:max(16px,env(safe-area-inset-left));top:16px;width:270px;background:rgba(23,18,15,.92);padding:14px 16px;display:flex;flex-direction:column;gap:8px}#mapinfo b{font-size:24px;line-height:1.1}#mapinfo p{font-size:16px}#mapinfo button{background:#4a3b32;text-align:left}#mapinfo #mapgo,#mapinfo #mapnav{background:var(--rosso)}#map small{position:absolute;right:8px;bottom:6px;color:#333;background:rgba(255,255,255,.7);padding:0 6px;font-size:13px}
+#result{position:fixed;inset:0;z-index:11;background:rgba(23,18,15,.82);display:flex;flex-direction:column;align-items:center;justify-content:safe center;overflow-y:auto;touch-action:pan-y;gap:14px;text-align:center;padding:20px}#result h2{font:italic 800 clamp(56px,10vw,130px)/.9 BC;color:var(--giallo)}#result p{font-size:24px}#result ol{padding:0;list-style-position:inside;font-size:20px;font-variant-numeric:tabular-nums;text-align:left}#result .row{justify-content:center}#result button{font-size:22px}
+@media(max-width:760px),(max-height:520px){#garage dl{display:none}#racebox b{font-size:36px}#racebox{top:58px;font-size:16px}#racebox .t{font-size:20px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 /* Handy: Straßenschild unter die Minikarte, Rennstand nach links neben den Tacho */
-.touch #street{left:14px;top:142px;padding:1px 8px 3px;max-width:150px}.touch #street b{font-size:15px}.touch #street span{font-size:12px}
-@media(max-height:520px){.touch #toast{top:62px;padding:6px 12px}.touch #toast b{font-size:18px}.touch #toast{font-size:15px;max-width:44vw}.touch #racebox{right:212px}.touch #score b{font-size:28px}.touch #score small{font-size:13px}#count{font-size:120px}}
+.touch #street{left:max(14px,env(safe-area-inset-left));top:142px;padding:1px 8px 3px;max-width:150px}.touch #street b{font-size:15px}.touch #street span{font-size:12px}
+@media(max-height:520px){.touch #toast{top:62px;padding:6px 12px;left:calc(max(15px,env(safe-area-inset-left)) + 164px);transform:none}.touch #toast b{font-size:18px}.touch #toast{font-size:15px;max-width:30vw}.touch #racebox{right:calc(max(14px,env(safe-area-inset-right)) + 198px)}.touch #score b{font-size:28px}.touch #score small{font-size:13px}#count{font-size:120px}}
 @media(max-width:520px){.touch #score{left:auto;right:16px;top:64px;transform:none;text-align:right}.touch #racebox{top:128px}.touch #toast{top:214px;font-size:16px}#touch{gap:7px;padding:0 8px}#touch button{width:56px;height:56px;font-size:20px}#touch [data-k=gas]{width:74px;height:74px}#count{font-size:130px}}
 #langs{pointer-events:auto;display:flex;gap:6px;margin-top:12px}#langs button{padding:4px 12px;font-size:16px}#langs [aria-pressed=true]{background:var(--rosso)}
-@media(max-width:760px),(max-height:520px){#menu nav{background:rgba(23,18,15,.96)}#garage .row button{padding:8px 10px}#garage .row{flex-wrap:nowrap}}
+#menu,#menu nav{overscroll-behavior:contain}
+@media(max-width:760px),(max-height:520px){#menu header p{font-size:17px;margin-top:6px}#menu h1{font-size:38px}#garage .row button{padding:8px 10px}#garage .row{flex-wrap:nowrap}#menu a,#menu summary{padding-block:8px}select{min-height:44px}#langs button{min-height:36px}}
+/* Hochformat: das ganze Menü rollt. Der Rollbereich muss selbst Berührungen annehmen, sonst scrollt Safari auf dem iPhone nicht. */
+@media(max-width:760px) and (orientation:portrait){#menu{display:block;pointer-events:auto;overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;background:linear-gradient(transparent 0,transparent 24vh,rgba(23,18,15,.94) 48vh)}
+#menu nav{overflow:visible;background:rgba(23,18,15,.96);padding:14px 16px max(24px,env(safe-area-inset-bottom))}#menu header{padding-bottom:0}#garage{padding:11vh 16px 12px;gap:10px}#races button{padding:7px 12px}}
+/* Querformat auf dem Handy: links Auto, rechts eigene rollende Spalte mit den Rennen */
+@media(max-height:520px) and (orientation:landscape){#menu{grid-template:auto 1fr/minmax(0,1fr) minmax(300px,48%);background:linear-gradient(270deg,rgba(23,18,15,.95) 0,rgba(23,18,15,.95) 48%,transparent 62%)}
+#menu nav{overflow-y:auto;-webkit-overflow-scrolling:touch;min-height:0;padding:10px max(16px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) 16px;gap:6px}#menu nav>*{flex-shrink:0}#menu h3{margin-top:4px}.go{font-size:20px;padding:.35em .7em}
+#races button{padding:4px 10px 5px}#races b{font-size:18px}#races span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;font-size:14px}#races button{grid-template-columns:minmax(0,1fr) auto}
+#menu header,#garage{padding:14px 8px 0 max(16px,env(safe-area-inset-left))}#menu h1{font-size:32px}#langs{margin-top:8px}#garage{padding-bottom:max(12px,env(safe-area-inset-bottom));gap:8px}#garage h2{font-size:28px}#colors{gap:4px}#colors button{width:30px;height:30px;padding:0!important}#prev,#next{font-size:26px}}
+#hud:has(#racebox:not(:empty))~#topbtn #bmap{display:none} /* im Rennen gibt es keine große Karte */
+@media(max-height:520px){#result{gap:6px;padding:10px 20px}#result h2{font-size:44px}#result p{font-size:18px}#result ol{font-size:16px;line-height:1.25}#result button{font-size:18px}}
