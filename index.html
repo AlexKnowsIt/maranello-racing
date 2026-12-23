@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Maranello Racing</title>
+<meta name="description" content="Freies Fahren und Rennen durch das echte Maranello, gebaut aus OpenStreetMap-Daten. Läuft direkt im Browser.">
+<meta name="theme-color" content="#a5120c">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%23b3150f'/><path d='M6 24V8h5l5 8 5-8h5v16h-5v-8l-5 7-5-7v8z' fill='%23fff3d6'/></svg>">
+<link rel="stylesheet" href="style.css">
+<script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script>
+</head>
+<body class="loading">
+<canvas id="gl" aria-label="Spielansicht"></canvas>
+
+<div id="load"><h1>Maranello<br>Racing</h1><p id="loadmsg" role="status" data-t="loadMap"></p><div class="bar"><i id="loadbar"></i></div></div>
+
+<div id="hud" aria-hidden="true">
+  <div id="street"><b></b><span></span></div>
+  <div id="score"><b id="pts">0</b><span data-t="points"></span><small id="nuts"></small></div>
+  <div id="drift"></div>
+  <div id="toast" role="status"></div>
+  <div id="racebox"></div>
+  <div id="count"></div>
+  <canvas id="mini" width="420" height="420"></canvas>
+  <canvas id="dial" width="520" height="420"></canvas>
+</div>
+<div id="touch"><button data-k="left" data-tl="left">◀</button><button data-k="right" data-tl="right">▶</button><span></span><button data-k="hand" data-tl="hand">H</button><button data-k="nitro" aria-label="Boost">B</button><button data-k="brake" data-tl="brake">▼</button><button data-k="gas" data-tl="gas">▲</button></div>
+<div id="topbtn"><button id="bmap" data-t="map"></button><button id="bmenu" data-t="menu"></button></div>
+
+<main id="menu" hidden>
+  <header><h1>Maranello Racing</h1><p data-t="tagline"></p><div id="langs" role="group" data-tl="lang"></div></header>
+  <section id="garage">
+    <div id="carname"><h2></h2><p></p><dl></dl></div>
+    <div class="row"><button id="prev" data-tl="prev">‹</button><div id="colors" role="radiogroup" data-tl="paint"></div><button id="next" data-tl="next">›</button></div>
+  </section>
+  <nav>
+    <button id="free" class="go" data-t="free"></button>
+    <button id="resume" class="go" hidden data-t="resume"></button>
+    <h3 data-t="races"></h3><div id="races"></div>
+    <h3 data-t="settings"></h3>
+    <div class="opts">
+      <label><span data-t="time"></span><select id="time"><option value="tag" data-t="tag"></option><option value="abend" data-t="abend"></option><option value="nacht" data-t="nacht"></option></select></label>
+      <label><span data-t="gfx"></span><select id="qual"><option value="auto" data-t="auto"></option><option value="low" data-t="low"></option><option value="mid" data-t="mid"></option><option value="high" data-t="high"></option></select></label>
+      <label><span data-t="traffic"></span><select id="traf"><option value="0" data-t="off"></option><option value="18" data-t="few"></option><option value="36" data-t="normal"></option><option value="60" data-t="many"></option></select></label>
+      <label><span data-t="sound"></span><select id="snd"><option value="1" data-t="on"></option><option value="0" data-t="off"></option></select></label></div>
+    <details><summary data-t="controls"></summary><p data-t="controlsT"></p></details>
+    <details><summary data-t="about"></summary><p data-t="aboutT"></p></details>
+    <footer><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener" data-t="credit"></a> <a href="CREDITS.md" target="_blank" data-t="sources"></a></footer>
+  </nav>
+</main>
+
+<div id="map" hidden><canvas></canvas><div id="mapinfo"><b></b><p></p><button id="mapgo" hidden data-t="mapGo"></button><button id="mapnav" hidden data-t="mapNav"></button><button id="mapclose" data-t="close"></button></div><small>© OpenStreetMap contributors</small></div>
+
+<div id="result" hidden role="dialog" aria-modal="true"><h2></h2><p></p><ol></ol><div class="row"><button id="again" class="go" data-t="again"></button><button id="tofree" data-t="free"></button><button id="tomenu" data-t="menu"></button></div></div>
+<noscript>Dieses Spiel braucht JavaScript.</noscript>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

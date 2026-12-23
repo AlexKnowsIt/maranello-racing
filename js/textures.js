@@ -1,0 +1,102 @@
+// Alle Texturen entstehen zur Laufzeit auf Canvas – keine fremden Bilddateien, keine Lizenzfragen.
+import * as THREE from 'three';
+
+let seed = 7; const R = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+const cv = (w, h = w) => { const c = document.createElement('canvas'); c.width = w; c.height = h; return [c, c.getContext('2d')]; };
+export function tex(c, { srgb = true, repeat = true, aniso = 8, mip = true } = {}) {
+  const t = new THREE.CanvasTexture(c); if (srgb) t.colorSpace = THREE.SRGBColorSpace;
+  if (repeat) t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = aniso;
+  if (!mip) { t.generateMipmaps = false; t.minFilter = THREE.LinearFilter; } return t;
+}
+function speckle(g, w, h, n, a, dark = .5) { for (let i = 0; i < n; i++) { g.fillStyle = R() < dark ? `rgba(0,0,0,${R() * a})` : `rgba(255,255,255,${R() * a})`; const s = 1 + R() * 1.6; g.fillRect(R() * w, R() * h, s, s); } }
+
+// kachelbares Rauschen in Graustufen für Asphalt, Gras usw.
+export function noiseTex(size = 256) {
+  const d = new Uint8Array(size * size * 4), oct = [4, 8, 16, 32, 64, 128].map(f => ({ f, g: Float32Array.from({ length: f * f }, R) }));
+  const val = (o, x, y) => { const fx = x / size * o.f, fy = y / size * o.f, i = fx | 0, j = fy | 0; let u = fx - i, v = fy - j; u = u * u * (3 - 2 * u); v = v * v * (3 - 2 * v);
+    const q = (a, b) => o.g[(b % o.f) * o.f + a % o.f]; return (q(i, j) * (1 - u) + q(i + 1, j) * u) * (1 - v) + (q(i, j + 1) * (1 - u) + q(i + 1, j + 1) * u) * v; };
+  for (let y = 0; y < size; y++) for (let x = 0; x < size; x++) {
+    const k = (y * size + x) * 4;
+    d[k] = 255 * (val(oct[0], x, y) * .5 + val(oct[1], x, y) * .3 + val(oct[2], x, y) * .2);         // grob
+    d[k + 1] = 255 * (val(oct[3], x, y) * .35 + val(oct[4], x, y) * .35 + val(oct[5], x, y) * .3);   // mittel
+    d[k + 2] = 255 * R();                                                                       // Korn
+    d[k + 3] = 255;
+  }
+  const t = new THREE.DataTexture(d, size, size); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 8; t.needsUpdate = true; return t;
+}
+
+export function asphaltTex() {
+  const [c, g] = cv(512); g.fillStyle = '#d8d8d8'; g.fillRect(0, 0, 512, 512); speckle(g, 512, 512, 52000, .1, .5);
+  for (let i = 0; i < 14; i++) { g.strokeStyle = `rgba(20,20,20,${.08 + R() * .14})`; g.lineWidth = .8 + R(); g.beginPath(); let x = R() * 512, y = R() * 512, a = R() * 7; g.moveTo(x, y); for (let k = 0; k < 12; k++) { a += R() - .5; x += Math.cos(a) * 9; y += Math.sin(a) * 9; g.lineTo(x, y); } g.stroke(); }
+  return tex(c, { aniso: 16 });
+}
+
+export function roofTex() { // Coppi: halbrunde Tonziegel
+  const [c, g] = cv(256); const n = 8, w = 32;
+  for (let r = 0; r < 8; r++) for (let i = 0; i < n; i++) {
+    const l = 62 + R() * 22, x = i * w, y = r * w, gr = g.createLinearGradient(x, 0, x + w, 0);
+    gr.addColorStop(0, `hsl(${14 + R() * 8} 6% ${l * .55}%)`); gr.addColorStop(.45, `hsl(${16 + R() * 8} 10% ${l + 10}%)`); gr.addColorStop(1, `hsl(${14 + R() * 8} 6% ${l * .6}%)`);
+    g.fillStyle = gr; g.fillRect(x, y, w, w); g.fillStyle = 'rgba(0,0,0,.35)'; g.fillRect(x, y + w - 4, w, 4);
+  }
+  return tex(c);
+}
+
+// ---- Fassaden-Atlas: 8×4 Felder. Jedes Feld ist ein ca. 3 m breites Stück Wand
+export const CELL = { SHUT_OPEN: 0, SHUT_CLOSED: 1, WINDOW: 2, BALCONY: 3, PLASTER: 4, DOOR: 5, GARAGE: 6, SHOP: 7, SHOPDOOR: 8, CORR: 9, CORR_WIN: 10, ROLLGATE: 11,
+  GLASS: 12, BAND: 13, BRICK: 14, CHURCHWIN: 15, HALFSHUT: 16, FACTORY: 17, PORTICO: 18, GREENHOUSE: 19, BRICKWIN: 20, CONCRETE: 21, LOUVER: 22, WORKSBAND: 23, SHOP2: 24, WHITE: 25 };
+export const cellUV = i => { const u = (i % 8) / 8, v = 1 - (((i / 8) | 0) + 1) / 4, e = .0012; return [u + e, v + e, u + 1 / 8 - e, v + 1 / 4 - e]; };
+export function facadeTex() {
+  const P = 256, [c, g] = cv(P * 8, P * 4), [em, e] = cv(P * 4, P * 2); e.fillStyle = '#000'; e.fillRect(0, 0, em.width, em.height); e.scale(.5, .5);
+  const cell = (i, f) => { const x = (i % 8) * P, y = ((i / 8) | 0) * P; g.save(); e.save(); g.beginPath(); g.rect(x, y, P, P); g.clip(); g.translate(x, y); e.translate(x, y); f(); g.restore(); e.restore(); };
+  const plaster = (b = 236) => { g.fillStyle = `rgb(${b},${b},${b})`; g.fillRect(0, 0, P, P); speckle(g, P, P, 2600, .09); const s = g.createLinearGradient(0, 0, 0, P); s.addColorStop(0, 'rgba(0,0,0,.10)'); s.addColorStop(.12, 'rgba(0,0,0,0)'); s.addColorStop(1, 'rgba(0,0,0,.05)'); g.fillStyle = s; g.fillRect(0, 0, P, P); };
+  const pane = (x, y, w, h, lit = '#ffd48a') => { const s = g.createLinearGradient(x, y, x + w, y + h); s.addColorStop(0, '#5f7382'); s.addColorStop(.45, '#27323b'); s.addColorStop(.5, '#7c93a3'); s.addColorStop(1, '#222b33'); g.fillStyle = s; g.fillRect(x, y, w, h); if (lit) { e.fillStyle = lit; e.fillRect(x, y, w, h); } };
+  const frame = (x, y, w, h, col = '#f4f1ea') => { g.strokeStyle = col; g.lineWidth = 7; g.strokeRect(x, y, w, h); g.beginPath(); g.moveTo(x + w / 2, y); g.lineTo(x + w / 2, y + h); g.lineWidth = 5; g.stroke(); };
+  const sill = (x, y, w) => { g.fillStyle = '#cfc9bd'; g.fillRect(x - 10, y, w + 20, 9); g.fillStyle = 'rgba(0,0,0,.28)'; g.fillRect(x - 10, y + 9, w + 20, 6); };
+  const shutter = (x, y, w, h, col) => { g.fillStyle = 'rgba(0,0,0,.3)'; g.fillRect(x + 3, y + 4, w, h); g.fillStyle = col; g.fillRect(x, y, w, h); g.fillStyle = 'rgba(0,0,0,.33)'; for (let q = y + 8; q < y + h - 6; q += 8) g.fillRect(x + 5, q, w - 10, 3); };
+  const GR = '#3f6048', BRW = '#7a4e33';
+  cell(0, () => { plaster(); pane(92, 62, 72, 122); frame(92, 62, 72, 122); shutter(50, 60, 40, 126, GR); shutter(166, 60, 40, 126, GR); sill(92, 186, 72); });
+  cell(16, () => { plaster(); pane(92, 62, 72, 122, 0); frame(92, 62, 72, 122); shutter(50, 60, 40, 126, BRW); shutter(166, 60, 40, 126, BRW); sill(92, 186, 72); });
+  cell(1, () => { plaster(); shutter(90, 62, 38, 124, GR); shutter(129, 62, 38, 124, GR); sill(92, 186, 72); });
+  cell(2, () => { plaster(); pane(78, 66, 100, 112); frame(78, 66, 100, 112); g.fillStyle = '#e6e0d3'; g.fillRect(74, 52, 108, 14); g.fillStyle = '#d9d3c5'; g.fillRect(80, 66, 96, 30); sill(78, 180, 100); });
+  cell(3, () => { plaster(); pane(84, 46, 88, 160); frame(84, 46, 88, 160); g.fillStyle = '#d8d4cb'; g.fillRect(6, 204, 244, 16); g.fillStyle = 'rgba(0,0,0,.3)'; g.fillRect(6, 220, 244, 9); g.strokeStyle = '#3b3f42'; g.lineWidth = 4; g.strokeRect(10, 136, 236, 68); g.lineWidth = 2.5; for (let x = 20; x < 246; x += 11) { g.beginPath(); g.moveTo(x, 136); g.lineTo(x, 204); g.stroke(); } });
+  cell(4, () => plaster());
+  cell(5, () => { plaster(); g.fillStyle = '#c9c1b2'; g.fillRect(74, 44, 108, 212); g.fillStyle = '#5d3a22'; g.fillRect(86, 56, 84, 200); g.strokeStyle = '#3c2413'; g.lineWidth = 4; for (const [x, y, w, h] of [[94, 66, 30, 70], [132, 66, 30, 70], [94, 148, 30, 92], [132, 148, 30, 92]]) g.strokeRect(x, y, w, h); g.fillStyle = '#d6b45a'; g.fillRect(126, 142, 7, 12); });
+  cell(6, () => { plaster(); g.fillStyle = '#8d8a83'; g.fillRect(24, 56, 208, 200); g.strokeStyle = 'rgba(0,0,0,.3)'; g.lineWidth = 3; for (let y = 76; y < 256; y += 24) { g.beginPath(); g.moveTo(24, y); g.lineTo(232, y); g.stroke(); } });
+  const shop = aw => () => { plaster(); pane(14, 70, 228, 170, '#ffe3ad'); g.strokeStyle = '#2b2b2b'; g.lineWidth = 6; g.strokeRect(14, 70, 228, 170); g.beginPath(); g.moveTo(128, 70); g.lineTo(128, 240); g.stroke(); for (let i = 0; i < 9; i++) { g.fillStyle = `hsl(${R() * 360} 45% 55%)`; g.fillRect(24 + i * 23, 196 + R() * 14, 16, 34); } for (let i = 0; i < 12; i++) { g.fillStyle = i % 2 ? '#f2efe8' : aw; g.fillRect(4 + i * 20.7, 40, 20.7, 44); } g.fillStyle = 'rgba(0,0,0,.35)'; g.fillRect(4, 84, 248, 12); };
+  cell(7, shop('#b3261e')); cell(24, shop('#2f5d46'));
+  cell(8, () => { plaster(); pane(50, 50, 156, 206, '#ffe3ad'); g.strokeStyle = '#3a3a3a'; g.lineWidth = 7; g.strokeRect(50, 50, 156, 206); g.beginPath(); g.moveTo(128, 50); g.lineTo(128, 256); g.stroke(); });
+  const corr = () => { for (let x = 0; x < P; x += 12) { g.fillStyle = '#d9dcde'; g.fillRect(x, 0, 12, P); g.fillStyle = 'rgba(0,0,0,.16)'; g.fillRect(x, 0, 4, P); g.fillStyle = 'rgba(255,255,255,.35)'; g.fillRect(x + 5, 0, 3, P); } g.fillStyle = 'rgba(60,50,40,.18)'; g.fillRect(0, 226, P, 30); };
+  cell(9, corr); cell(10, () => { corr(); pane(0, 30, P, 46, '#dfe9f2'); g.fillStyle = '#7b8184'; for (let x = 0; x < P; x += 64) g.fillRect(x, 30, 5, 46); });
+  cell(11, () => { corr(); g.fillStyle = '#9a4a3c'; g.fillRect(34, 60, 188, 196); g.strokeStyle = 'rgba(0,0,0,.35)'; g.lineWidth = 4; for (let y = 84; y < 256; y += 26) { g.beginPath(); g.moveTo(34, y); g.lineTo(222, y); g.stroke(); } });
+  cell(12, () => { for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) { const s = g.createLinearGradient(0, 0, 0, P); s.addColorStop(0, '#8fa9ba'); s.addColorStop(1, '#3a4a56'); g.fillStyle = s; g.fillRect(i * 86, j * 86, 84, 84); if (R() < .2) { e.fillStyle = '#56606c'; e.fillRect(i * 86, j * 86, 84, 84); } }; g.strokeStyle = '#cfd4d8'; g.lineWidth = 5; for (let i = 0; i < 4; i++) { g.beginPath(); g.moveTo(i * 85.3, 0); g.lineTo(i * 85.3, P); g.moveTo(0, i * 85.3); g.lineTo(P, i * 85.3); g.stroke(); } });
+  cell(13, () => { plaster(225); pane(0, 70, P, 100, '#f3eedd'); g.fillStyle = '#e3e3e0'; for (let x = 0; x <= P; x += 64) g.fillRect(x - 3, 70, 6, 100); });
+  const brick = () => { g.fillStyle = '#b9aa9c'; g.fillRect(0, 0, P, P); for (let r = 0; r < 24; r++) for (let i = -1; i < 9; i++) { const l = 62 + R() * 18; g.fillStyle = `hsl(${12 + R() * 10} 26% ${l}%)`; g.fillRect(i * 32 + (r % 2) * 16 + 1, r * 10.67 + 1, 30, 9); } };
+  cell(14, brick); cell(15, () => { brick(); g.fillStyle = '#e9e1d2'; g.beginPath(); g.arc(128, 96, 44, Math.PI, 0); g.lineTo(172, 214); g.lineTo(84, 214); g.fill(); g.fillStyle = '#2c3743'; g.beginPath(); g.arc(128, 98, 33, Math.PI, 0); g.lineTo(161, 204); g.lineTo(95, 204); g.fill(); e.fillStyle = '#c98a3d'; e.fillRect(95, 98, 66, 106); });
+  cell(17, () => { brick(); pane(28, 40, 200, 150, '#fff0cf'); g.strokeStyle = '#8b1d18'; g.lineWidth = 6; for (let i = 0; i < 6; i++) { g.beginPath(); g.moveTo(28 + i * 40, 40); g.lineTo(28 + i * 40, 190); g.stroke(); } for (let i = 0; i < 4; i++) { g.beginPath(); g.moveTo(28, 40 + i * 50); g.lineTo(228, 40 + i * 50); g.stroke(); } });
+  cell(18, () => { plaster(); g.fillStyle = '#2a241f'; g.beginPath(); g.arc(128, 124, 88, Math.PI, 0); g.lineTo(216, 256); g.lineTo(40, 256); g.fill(); });
+  cell(19, () => { pane(0, 0, P, P, 0); g.fillStyle = 'rgba(220,240,230,.55)'; g.fillRect(0, 0, P, P); g.strokeStyle = '#eef3f0'; g.lineWidth = 6; for (let i = 0; i < 5; i++) { g.beginPath(); g.moveTo(i * 64, 0); g.lineTo(i * 64, P); g.stroke(); } });
+  cell(20, () => { brick(); pane(88, 66, 80, 116); frame(88, 66, 80, 116, '#ded6c6'); sill(88, 184, 80); });
+  cell(21, () => { plaster(205); g.strokeStyle = 'rgba(0,0,0,.18)'; g.lineWidth = 3; g.strokeRect(0, 0, P, P); });
+  cell(22, () => { plaster(200); g.fillStyle = 'rgba(0,0,0,.45)'; for (let y = 20; y < 236; y += 18) g.fillRect(14, y, 228, 8); });
+  cell(23, () => { corr(); g.fillStyle = '#b11c14'; g.fillRect(0, 0, P, 40); pane(0, 92, P, 62, '#eaf2ff'); g.fillStyle = '#c3c8cb'; for (let x = 0; x < P; x += 64) g.fillRect(x, 92, 6, 62); });
+  cell(25, () => { g.fillStyle = '#fff'; g.fillRect(0, 0, P, P); });
+  return { map: tex(c, { repeat: false }), emissive: tex(em, { repeat: false }) };
+}
+
+// Beschriftungs-Atlas: [Text, Hintergrund, Schrift] -> UV-Kästchen
+export function signAtlas(list, cols = 4, W = 2048, rowH = 64) {
+  const rows = Math.ceil(list.length / cols), H = Math.min(4096, 2 ** Math.ceil(Math.log2(rows * rowH))), [c, g] = cv(W, H), cw = W / cols, uv = [];
+  list.forEach(([t, bg, fg, b], i) => {
+    const x = (i % cols) * cw, y = ((i / cols) | 0) * rowH; g.fillStyle = bg; g.fillRect(x, y, cw, rowH);
+    if (b) { g.strokeStyle = b; g.lineWidth = 5; g.strokeRect(x + 5, y + 5, cw - 10, rowH - 10); }
+    g.fillStyle = fg; g.textAlign = 'center'; g.textBaseline = 'middle'; let s = rowH * .62; do { g.font = `700 ${s}px "Arial Narrow",Arial,sans-serif`; s -= 2; } while (g.measureText(t).width > cw - 34);
+    g.fillText(t, x + cw / 2, y + rowH / 2 + 2); uv.push([x / W, 1 - (y + rowH) / H, (x + cw) / W, 1 - y / H]);
+  });
+  return { map: tex(c, { repeat: false }), uv };
+}
+export function textBoard(t, { bg = '#fff', fg = '#111', w = 1024, h = 256, font = 'Arial', weight = 700, border = 0 } = {}) {
+  const [c, g] = cv(w, h); g.fillStyle = bg; g.fillRect(0, 0, w, h); if (border) { g.strokeStyle = border; g.lineWidth = h * .05; g.strokeRect(h * .06, h * .06, w - h * .12, h - h * .12); }
+  g.fillStyle = fg; g.textAlign = 'center'; g.textBaseline = 'middle'; const L = t.split('\n'); let s = h / L.length * .72; do { g.font = `${weight} ${s}px ${font}`; s -= 4; } while (Math.max(...L.map(x => g.measureText(x).width)) > w * .92);
+  L.forEach((x, i) => g.fillText(x, w / 2, h * (i + .5) / L.length + s * .05)); return tex(c, { repeat: false });
+}
+export function poolTex() { const [c, g] = cv(128), r = g.createRadialGradient(64, 64, 0, 64, 64, 64); r.addColorStop(0, 'rgba(255,255,255,.75)'); r.addColorStop(.5, 'rgba(255,255,255,.25)'); r.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = r; g.fillRect(0, 0, 128, 128); return tex(c, { repeat: false }); }

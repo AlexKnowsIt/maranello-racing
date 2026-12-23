@@ -1,0 +1,1 @@
+{"name":"maranello-racing","private":true,"license":"CC-BY-4.0","author":"AlexKnowsIt (https://github.com/AlexKnowsIt)","type":"module","scripts":{"test":"node tools/test.mjs","start":"python3 -m http.server 8080"}}
