@@ -1,6 +1,6 @@
 // Fahrzeuge: eigene, prozedural geloftete Karosserien. Keine Logos, keine fremden Modelle.
 import * as THREE from 'three';
-import { Geo } from './world.js';
+import { Geo } from './geo.js';
 
 // Stationen (von hinten nach vorn): [z, halbe Breite, Unterkante, Höhe der breitesten Stelle, Schulterbreite, Schulterhöhe, Mittelhöhe]
 // Kabine: [z, halbe Breite unten, Unterkante, halbe Dachbreite, Dachhöhe]

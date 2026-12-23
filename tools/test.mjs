@@ -21,9 +21,9 @@ for (const d of RACES) {
   for (let i = 0; i < c.n; i++) { const b = m.inBuilding(c.x[i], c.z[i]); assert.ok(!b || b === m.hall || b.open || c.lift[i] > 2, `${d.id}: Gebäude bei ${c.x[i] | 0}, ${c.z[i] | 0}`); }
 }
 
-// Der im Datenbau ergänzte Durchstich zwischen zwei Wohnstraßen ist befahrbar und wird von Routen genutzt
-const g = m.path([[158, 404, 1], [174, 225, 1]], c => c <= C.RESIDENTIAL); let len = 0; for (let i = 1; i < g.length; i++) len += Math.hypot(g[i][0] - g[i - 1][0], g[i][1] - g[i - 1][1]);
-assert.ok(len < 230, 'Durchstich fehlt: ' + len);
+// Der im Datenbau ergänzte Durchgang am Ende der Wohnstraße ist befahrbar und wird von Routen genutzt
+const g = m.path([[158, 404, 1], [322, 258, 1]], c => c <= C.RESIDENTIAL); let len = 0; for (let i = 1; i < g.length; i++) len += Math.hypot(g[i][0] - g[i - 1][0], g[i][1] - g[i - 1][1]);
+assert.ok(len < 320, 'Durchgang fehlt: ' + len);
 
 // Physik: jedes Auto beschleunigt, bleibt endlich und bremst wieder bis zum Stand
 for (const [id, s] of Object.entries(CARS)) {

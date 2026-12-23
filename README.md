@@ -39,10 +39,10 @@ Eine Linie auf der Straße zeigt den Weg und färbt sich orange und rot, wenn du
 | --- | --- | --- |
 | Pista di Fiorano | 3 Runden Teststrecke, 2,9 km pro Runde | 5 Gegner |
 | Giro di Maranello | 3 Runden durch Stadt und Werk, 2,5 km pro Runde | 5 Gegner |
-| Giro del Quartiere | 5 enge Runden im Wohnviertel, 0,5 km pro Runde | 3 Gegner |
+| Giro del Quartiere | 5 enge Runden im Wohnviertel, 1 km pro Runde | 3 Gegner |
 | Fabbrica Sprint | 1 km vom Ostkreisel durch die Werkshalle | Zeit |
 | Superstrada Modena | 14,9 km im fließenden Verkehr | Zeit |
-| Salita in Collina | 6,1 km hinauf in die Hügel | 4 Gegner |
+| Salita in Collina | 6,2 km hinauf in die Hügel | 4 Gegner |
 | Il Gran Giro | 32 km große Runde über Modena | 5 Gegner |
 
 | | |
@@ -114,6 +114,7 @@ npm test    # Karte, Strecken, Physik, Übersetzungen (Node ab 22.15)
 | `js/main.js` | Spielablauf, Eingabe, Kamera |
 | `js/map.js` | Straßennetz, Höhen, Untergrund, Routen (ohne three.js) |
 | `js/world.js`, `js/textures.js`, `js/env.js` | Gelände, Straßen, Häuser, Himmel, Licht; Nachladen in 240-m-Kacheln |
+| `js/detail.js`, `js/geo.js` | Balkone, Zäune, Vorgärten, geparkte Autos, Bäume; Hilfen zum Netzbau |
 | `js/landmarks.js` | Wahrzeichen und Orte |
 | `js/cars.js`, `js/physics.js` | Automodelle und Fahrphysik |
 | `js/race.js`, `js/traffic.js` | Rennen, Gegner, Verkehr |

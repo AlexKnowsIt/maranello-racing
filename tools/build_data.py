@@ -304,13 +304,21 @@ for q in range(4):
     edges.append(dict(c="raceway", w=10, f=ONEWAY, n="Pista di Fiorano", P=P, lv=1 if q == 2 else 0, br=False,
                       a=node(fkeys[q], P[0]), b=node(fkeys[(q + 1) % 4], P[-1]), cov=False))
 
-# Abweichung von der Realität (gewünscht): Ein Fußweg zwischen zwei Wohnstraßen wird an seinem
-# Nordende als Fahrbahn ausgebaut, damit man hindurchfahren kann.
-durch = 0
-for e in edges:
-    if e["c"] == "footway" and all(min(math.dist(p, q) for q in (e["P"][0], e["P"][-1])) < 6 for p in ((170.7, 285.3), (178.5, 232.5))):
-        e.update(c="residential", w=6.8, n="Via Flavio Gioia"); durch += 1
-assert durch == 1, "Fußweg für den Durchstich nicht gefunden"
+# Die Wohnstraße endet in Wirklichkeit im Osten als Sackgasse. Im Spiel geht sie durch die Lücke zwischen den Häusern
+# weiter und trifft über den vorhandenen Radweg auf die Via dei Navigatori.
+def endet(e, p, r=3): return any(math.dist(p, q) < r for q in (e["P"][0], e["P"][-1]))
+
+
+def knoten(e, p): return e["a"] if math.dist(p, e["P"][0]) < math.dist(p, e["P"][-1]) else e["b"]
+
+
+ENDE, RAD, NAV = (231.5, 294), (273, 298), (281, 252)
+stich = [e for e in edges if e["c"] == "residential" and endet(e, ENDE)]
+rad = [e for e in edges if e["c"] == "cycleway" and endet(e, RAD) and endet(e, NAV)]
+assert len(stich) == len(rad) == 1, "Durchgang nicht gefunden"
+rad[0].update(c="residential", w=5.6, n="Via dei Navigatori")
+P0, P1 = (min((e["P"][0], e["P"][-1]), key=lambda q: math.dist(p, q)) for e, p in ((stich[0], ENDE), (rad[0], RAD)))
+edges.append(dict(stich[0], w=5.6, P=[P0, (241, 298.5), (252, 300.8), (264, 300.5), P1], a=knoten(stich[0], ENDE), b=knoten(rad[0], RAD)))
 
 DRIVE = set(CLS[:9]) | {"raceway"}
 # Kreuzungen ohne gemeinsamen Knoten = Über-/Unterführung. Untere Straße bleibt am Boden, obere wird angehoben.
@@ -431,6 +439,9 @@ CMAP = dict(industrial=2, warehouse=2, hangar=2, church=3, chapel=3, apartments=
             hospital=8, civic=8, public=8, library=8, commercial=4, office=4, retail=4, supermarket=4, hotel=1, farm=5, farm_auxiliary=5,
             barn=5, cowshed=5, sty=5, greenhouse=9, parking=4, train_station=8, sports_centre=2, service=7, transformer_tower=7)
 CMAP2 = dict(religious=3, commercial=4, education=8, medical=8, civic=8, entertainment=8, industrial=2, agricultural=5)
+# Vor Ort anders als geschätzt: Punkt im Gebäude -> Art, Traufhöhe
+HAND = {(202, 274): (1, 7.4), (190, 307): (1, 9.2), (138, 374): (1, 16.4), (148, 329): (1, 13), (160, 290): (1, 12.6),
+        (218, 352): (8, 4.2), (226, 375): (8, 4), (205, 376): (8, 4)}
 buildings, marks = [], {}
 works = shapely.union_all([geo(r) for r in LU if name(r).startswith("Ferrari spa") or "Gestione Sportiva" in name(r)])
 HALL = Point(-50, -130)  # große Halle am Viale Enzo Ferrari: im Spiel durchfahrbar
@@ -454,6 +465,7 @@ for k, (p, r) in enumerate(bg):
     elif kd == 7: h = min(h or 2.7, 3.2)
     elif kd == 6: h = min(max(h or 4.5, 3.8), 6)
     else: h = h or 5
+    kd, h = next((v for q, v in HAND.items() if p.contains(Point(q))), (kd, h))
     if kd in (1, 2, 4) and works.contains(c): kd = 10
     if p.contains(HALL): marks[len(buildings)] = "WERKSHALLE"
     if k in passage and kd != 6: kd += 20  # Durchfahrt: Erdgeschoss offen

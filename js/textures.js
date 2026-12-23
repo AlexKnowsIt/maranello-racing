@@ -43,7 +43,7 @@ export function roofTex() { // Coppi: halbrunde Tonziegel
 
 // ---- Fassaden-Atlas: 8×4 Felder. Jedes Feld ist ein ca. 3 m breites Stück Wand
 export const CELL = { SHUT_OPEN: 0, SHUT_CLOSED: 1, WINDOW: 2, BALCONY: 3, PLASTER: 4, DOOR: 5, GARAGE: 6, SHOP: 7, SHOPDOOR: 8, CORR: 9, CORR_WIN: 10, ROLLGATE: 11,
-  GLASS: 12, BAND: 13, BRICK: 14, CHURCHWIN: 15, HALFSHUT: 16, FACTORY: 17, PORTICO: 18, GREENHOUSE: 19, BRICKWIN: 20, CONCRETE: 21, LOUVER: 22, WORKSBAND: 23, SHOP2: 24, WHITE: 25 };
+  GLASS: 12, BAND: 13, BRICK: 14, CHURCHWIN: 15, HALFSHUT: 16, FACTORY: 17, PORTICO: 18, GREENHOUSE: 19, BRICKWIN: 20, CONCRETE: 21, LOUVER: 22, WORKSBAND: 23, SHOP2: 24, WHITE: 25, BRICKSHUT: 26, BRICKDOOR: 27, BRICKHOLE: 28, BRICKGAR: 29, ROLL: 30, SOCKEL: 31 };
 export const cellUV = i => { const u = (i % 8) / 8, v = 1 - (((i / 8) | 0) + 1) / 4, e = .0012; return [u + e, v + e, u + 1 / 8 - e, v + 1 / 4 - e]; };
 export function facadeTex() {
   const P = 256, [c, g] = cv(P * 8, P * 4), [em, e] = cv(P * 4, P * 2); e.fillStyle = '#000'; e.fillRect(0, 0, em.width, em.height); e.scale(.5, .5);
@@ -58,7 +58,7 @@ export function facadeTex() {
   cell(16, () => { plaster(); pane(92, 62, 72, 122, 0); frame(92, 62, 72, 122); shutter(50, 60, 40, 126, BRW); shutter(166, 60, 40, 126, BRW); sill(92, 186, 72); });
   cell(1, () => { plaster(); shutter(90, 62, 38, 124, GR); shutter(129, 62, 38, 124, GR); sill(92, 186, 72); });
   cell(2, () => { plaster(); pane(78, 66, 100, 112); frame(78, 66, 100, 112); g.fillStyle = '#e6e0d3'; g.fillRect(74, 52, 108, 14); g.fillStyle = '#d9d3c5'; g.fillRect(80, 66, 96, 30); sill(78, 180, 100); });
-  cell(3, () => { plaster(); pane(84, 46, 88, 160); frame(84, 46, 88, 160); g.fillStyle = '#d8d4cb'; g.fillRect(6, 204, 244, 16); g.fillStyle = 'rgba(0,0,0,.3)'; g.fillRect(6, 220, 244, 9); g.strokeStyle = '#3b3f42'; g.lineWidth = 4; g.strokeRect(10, 136, 236, 68); g.lineWidth = 2.5; for (let x = 20; x < 246; x += 11) { g.beginPath(); g.moveTo(x, 136); g.lineTo(x, 204); g.stroke(); } });
+  cell(3, () => { plaster(); pane(72, 50, 112, 206); g.fillStyle = '#e6e3db'; g.fillRect(72, 50, 112, 56); g.strokeStyle = '#f1efe8'; g.lineWidth = 6; g.strokeRect(72, 50, 112, 210); g.beginPath(); g.moveTo(128, 50); g.lineTo(128, 256); g.stroke(); });
   cell(4, () => plaster());
   cell(5, () => { plaster(); g.fillStyle = '#c9c1b2'; g.fillRect(74, 44, 108, 212); g.fillStyle = '#5d3a22'; g.fillRect(86, 56, 84, 200); g.strokeStyle = '#3c2413'; g.lineWidth = 4; for (const [x, y, w, h] of [[94, 66, 30, 70], [132, 66, 30, 70], [94, 148, 30, 92], [132, 148, 30, 92]]) g.strokeRect(x, y, w, h); g.fillStyle = '#d6b45a'; g.fillRect(126, 142, 7, 12); });
   cell(6, () => { plaster(); g.fillStyle = '#8d8a83'; g.fillRect(24, 56, 208, 200); g.strokeStyle = 'rgba(0,0,0,.3)'; g.lineWidth = 3; for (let y = 76; y < 256; y += 24) { g.beginPath(); g.moveTo(24, y); g.lineTo(232, y); g.stroke(); } });
@@ -70,7 +70,7 @@ export function facadeTex() {
   cell(11, () => { corr(); g.fillStyle = '#9a4a3c'; g.fillRect(34, 60, 188, 196); g.strokeStyle = 'rgba(0,0,0,.35)'; g.lineWidth = 4; for (let y = 84; y < 256; y += 26) { g.beginPath(); g.moveTo(34, y); g.lineTo(222, y); g.stroke(); } });
   cell(12, () => { for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) { const s = g.createLinearGradient(0, 0, 0, P); s.addColorStop(0, '#8fa9ba'); s.addColorStop(1, '#3a4a56'); g.fillStyle = s; g.fillRect(i * 86, j * 86, 84, 84); if (R() < .2) { e.fillStyle = '#56606c'; e.fillRect(i * 86, j * 86, 84, 84); } }; g.strokeStyle = '#cfd4d8'; g.lineWidth = 5; for (let i = 0; i < 4; i++) { g.beginPath(); g.moveTo(i * 85.3, 0); g.lineTo(i * 85.3, P); g.moveTo(0, i * 85.3); g.lineTo(P, i * 85.3); g.stroke(); } });
   cell(13, () => { plaster(225); pane(0, 70, P, 100, '#f3eedd'); g.fillStyle = '#e3e3e0'; for (let x = 0; x <= P; x += 64) g.fillRect(x - 3, 70, 6, 100); });
-  const brick = () => { g.fillStyle = '#b9aa9c'; g.fillRect(0, 0, P, P); for (let r = 0; r < 24; r++) for (let i = -1; i < 9; i++) { const l = 62 + R() * 18; g.fillStyle = `hsl(${12 + R() * 10} 26% ${l}%)`; g.fillRect(i * 32 + (r % 2) * 16 + 1, r * 10.67 + 1, 30, 9); } };
+  const brick = () => { g.fillStyle = '#cdbfb2'; g.fillRect(0, 0, P, P); for (let r = 0; r < 40; r++) for (let i = -1; i < 13; i++) { const l = 72 + R() * 15; g.fillStyle = `hsl(${14 + R() * 12} 17% ${l}%)`; g.fillRect(i * 21.33 + (r % 2) * 10.67 + .7, r * 6.4 + .8, 20, 5); } };
   cell(14, brick); cell(15, () => { brick(); g.fillStyle = '#e9e1d2'; g.beginPath(); g.arc(128, 96, 44, Math.PI, 0); g.lineTo(172, 214); g.lineTo(84, 214); g.fill(); g.fillStyle = '#2c3743'; g.beginPath(); g.arc(128, 98, 33, Math.PI, 0); g.lineTo(161, 204); g.lineTo(95, 204); g.fill(); e.fillStyle = '#c98a3d'; e.fillRect(95, 98, 66, 106); });
   cell(17, () => { brick(); pane(28, 40, 200, 150, '#fff0cf'); g.strokeStyle = '#8b1d18'; g.lineWidth = 6; for (let i = 0; i < 6; i++) { g.beginPath(); g.moveTo(28 + i * 40, 40); g.lineTo(28 + i * 40, 190); g.stroke(); } for (let i = 0; i < 4; i++) { g.beginPath(); g.moveTo(28, 40 + i * 50); g.lineTo(228, 40 + i * 50); g.stroke(); } });
   cell(18, () => { plaster(); g.fillStyle = '#2a241f'; g.beginPath(); g.arc(128, 124, 88, Math.PI, 0); g.lineTo(216, 256); g.lineTo(40, 256); g.fill(); });
@@ -80,8 +80,43 @@ export function facadeTex() {
   cell(22, () => { plaster(200); g.fillStyle = 'rgba(0,0,0,.45)'; for (let y = 20; y < 236; y += 18) g.fillRect(14, y, 228, 8); });
   cell(23, () => { corr(); g.fillStyle = '#b11c14'; g.fillRect(0, 0, P, 40); pane(0, 92, P, 62, '#eaf2ff'); g.fillStyle = '#c3c8cb'; for (let x = 0; x < P; x += 64) g.fillRect(x, 92, 6, 62); });
   cell(25, () => { g.fillStyle = '#fff'; g.fillRect(0, 0, P, P); });
+  // Klinkerfassaden der 70er: heller Sturz, weißer Rollladen auf unterschiedlicher Höhe
+  const roll = (x, y, w, h, to) => { pane(x, y, w, h); g.fillStyle = '#e9e8e4'; g.fillRect(x, y, w, h * to); g.fillStyle = 'rgba(0,0,0,.13)'; for (let q = y + 7; q < y + h * to; q += 8) g.fillRect(x, q, w, 2); g.fillStyle = 'rgba(0,0,0,.25)'; g.fillRect(x, y + h * to, w, 4); g.strokeStyle = '#e3e1da'; g.lineWidth = 5; g.strokeRect(x, y, w, h); g.fillStyle = '#d3d1ca'; g.fillRect(x - 12, y - 16, w + 24, 14); };
+  cell(26, () => { brick(); roll(84, 70, 88, 112, .55); sill(84, 184, 88); });
+  cell(27, () => { brick(); roll(70, 52, 116, 204, .3); g.fillStyle = '#e3e1da'; g.fillRect(125, 52, 6, 204); });
+  cell(28, () => { brick(); g.fillStyle = 'rgba(0,0,0,.35)'; g.fillRect(0, 0, 9, P); g.fillStyle = '#5b4034'; g.beginPath(); g.arc(128, 118, 78, 0, 7); g.fill(); g.save(); g.beginPath(); g.arc(128, 118, 69, 0, 7); g.clip(); pane(58, 48, 140, 140, '#ffe3ad'); g.restore(); });
+  cell(29, () => { g.fillStyle = '#d9d6cf'; g.fillRect(0, 0, P, P); speckle(g, P, P, 2600, .09); g.fillStyle = '#8f8c86'; g.fillRect(16, 48, 224, 208); g.strokeStyle = 'rgba(0,0,0,.25)'; g.lineWidth = 3; for (let x = 44; x < 240; x += 28) { g.beginPath(); g.moveTo(x, 48); g.lineTo(x, 256); g.stroke(); } g.fillStyle = 'rgba(0,0,0,.35)'; g.fillRect(16, 48, 224, 10); });
+  cell(30, () => { plaster(); roll(84, 70, 88, 112, .4); sill(84, 184, 88); });
+  cell(31, () => { g.fillStyle = '#e6e4de'; g.fillRect(0, 0, P, P); speckle(g, P, P, 2600, .1); const s = g.createLinearGradient(0, 150, 0, P); s.addColorStop(0, 'rgba(90,80,60,0)'); s.addColorStop(1, 'rgba(90,80,60,.4)'); g.fillStyle = s; g.fillRect(0, 0, P, P); });
   return { map: tex(c, { repeat: false }), emissive: tex(em, { repeat: false }) };
 }
+
+// ---- Atlas mit Löchern (alphaTest): Zäune, Geländer, Laub. 4×2 Felder
+export const GIT = { SCHMUCK: 0, WELLE: 1, STEIN: 2, STAB: 3, BETON: 4, LAUB: 5, PALME: 6, VOLL: 7 };
+export const gitUV = i => { const u = (i % 4) / 4, v = 1 - (((i / 4) | 0) + 1) / 2, e = .004; return [u + e, v + e, u + 1 / 4 - e, v + 1 / 2 - e]; };
+export function gitterTex() {
+  const P = 256, [c, g] = cv(P * 4, P * 2), cell = (i, f) => { g.save(); g.beginPath(); g.rect((i % 4) * P, ((i / 4) | 0) * P, P, P); g.clip(); g.translate((i % 4) * P, ((i / 4) | 0) * P); f(); g.restore(); };
+  const bar = (x, y, w, h) => { g.fillStyle = '#f4f6f7'; g.fillRect(x, y, w, h); g.fillStyle = 'rgba(0,0,0,.3)'; w < h ? g.fillRect(x + w * .62, y, w * .38, h) : g.fillRect(x, y + h * .62, w, h * .38); };
+  cell(0, () => { bar(0, 4, P, 15); bar(0, 150, P, 10); bar(0, 236, P, 14); for (let i = 0; i < 12; i++) { const x = i * 21.33 + 7; bar(x, 14, 7, 228); if (i % 2) { g.strokeStyle = '#dfe3e6'; g.lineWidth = 5; for (const y of [78, 196]) for (const s of [-1, 1]) { g.beginPath(); g.arc(x + 3.5 + s * 9, y - 9, 7, 0, 7); g.arc(x + 3.5 + s * 9, y + 9, 7, 0, 7); g.stroke(); } } } });
+  cell(1, () => { bar(0, 4, P, 14); bar(0, 236, P, 14); for (const [o, st, w] of [[3, '#8f9599', 9], [0, '#fbfbf9', 9]]) { g.strokeStyle = st; g.lineWidth = w; for (let i = 0; i < 10; i++) { g.beginPath(); for (let y = 12; y <= 240; y += 8) g.lineTo(i * 25.6 + 12.8 + o + Math.sin(y / 256 * 9.4) * 9, y); g.stroke(); } } });
+  cell(2, () => { g.fillStyle = '#dedbd2'; g.fillRect(0, 0, P, P); speckle(g, P, P, 2000, .12); for (let r = 0; r < 4; r++) for (let i = -1; i < 5; i++) { const x = i * 64 + (r % 2) * 32 + 32, y = r * 64 + 32; g.fillStyle = 'rgba(0,0,0,.3)'; g.beginPath(); g.ellipse(x, y - 3, 24, 19, 0, 0, 7); g.fill(); g.globalCompositeOperation = 'destination-out'; g.fillStyle = '#000'; g.beginPath(); g.ellipse(x, y + 2, 21, 15, 0, 0, 7); g.fill(); g.globalCompositeOperation = 'source-over'; } });
+  cell(3, () => { bar(0, 4, P, 13); bar(0, 238, P, 12); for (let i = 0; i < 10; i++) bar(i * 25.6 + 9, 10, 8, 232); });
+  cell(4, () => { g.fillStyle = '#e4e5e3'; g.fillRect(0, 0, P, P); speckle(g, P, P, 2400, .1); g.fillStyle = 'rgba(0,0,0,.12)'; g.fillRect(0, 0, P, 10); g.fillRect(0, 246, P, 10); g.fillStyle = '#2a2d2f'; for (const x of [64, 192]) for (const y of [98, 152]) { g.beginPath(); g.moveTo(x, y - 26); g.lineTo(x + 8, y); g.lineTo(x, y + 26); g.lineTo(x - 8, y); g.fill(); } });
+  cell(5, () => { for (let i = 0; i < 460; i++) { const a = R() * 6.283, r = Math.sqrt(R()) * 114, x = 128 + Math.cos(a) * r, y = 128 + Math.sin(a) * r, l = 58 + R() * 40; g.save(); g.translate(x, y); g.rotate(R() * 6.283); g.fillStyle = `rgb(${l * 2.45},${l * 2.55},${l * 2.2})`; g.beginPath(); g.moveTo(-12, 0); g.quadraticCurveTo(0, -10, 12, 0); g.quadraticCurveTo(0, 10, -12, 0); g.fill(); g.strokeStyle = 'rgba(0,0,0,.18)'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(-10, 0); g.lineTo(10, 0); g.stroke(); g.restore(); } });
+  cell(6, () => { g.strokeStyle = '#cfd6bd'; g.lineWidth = 8; g.beginPath(); g.moveTo(0, 128); g.lineTo(250, 128); g.stroke(); for (let i = 0; i < 30; i++) for (const s of [-1, 1]) { const x = 8 + i * 8, l = 112 * Math.sin(Math.min(1, (i + 5) / 12) * 1.57) * (1 - i / 42); g.strokeStyle = i % 2 ? '#f2f5e6' : '#b9c29f'; g.lineWidth = 6; g.beginPath(); g.moveTo(x, 128); g.lineTo(x + 26, 128 + s * l); g.stroke(); } });
+  cell(7, () => { g.fillStyle = '#fff'; g.fillRect(0, 0, P, P); });
+  return tex(c, { repeat: false });
+}
+// Gehwegbeläge: Polygonalplatten aus Porphyr (wie überall in der Emilia) und Betonplatten
+export function plattenTex() {
+  const N = 512, [c, g] = cv(N), n = 9, pt = Array.from({ length: n * n }, (_, k) => [(k % n + .15 + R() * .7) * N / n, (((k / n) | 0) + .15 + R() * .7) * N / n, R()]), d = g.createImageData(N, N);
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { // Voronoi, kachelbar
+    let a = 1e9, b = 1e9, ka = 0; const ci = (x / N * n) | 0, cj = (y / N * n) | 0;
+    for (let j = -2; j <= 2; j++) for (let i = -2; i <= 2; i++) { const ii = ci + i, jj = cj + j, k = ((jj + n) % n) * n + (ii + n) % n, q = pt[k], dx = q[0] + (ii < 0 ? -N : ii >= n ? N : 0) - x, dy = q[1] + (jj < 0 ? -N : jj >= n ? N : 0) - y, r = Math.hypot(dx, dy); if (r < a) { b = a; a = r; ka = k; } else if (r < b) b = r; }
+    const u = pt[ka][2], v = (u * 37) % 1, f = b - a < 4.5, s = 1 + (R() - .5) * .12, o = (y * N + x) * 4, col = f ? [205, 198, 186] : v < .2 ? [172, 128, 104] : [128 + u * 44, 112 + u * 40, 106 + u * 36]; for (let q = 0; q < 3; q++) d.data[o + q] = col[q] * s; d.data[o + 3] = 255; }
+  g.putImageData(d, 0, 0); return tex(c, { aniso: 16 });
+}
+export function fliesenTex() { const [c, g] = cv(256); for (let j = 0; j < 8; j++) for (let i = 0; i < 8; i++) { const l = 196 + R() * 34; g.fillStyle = `rgb(${l},${l},${l - 5})`; g.fillRect(i * 32, j * 32, 32, 32); } speckle(g, 256, 256, 9000, .1); g.fillStyle = 'rgba(0,0,0,.3)'; for (let i = 0; i < 8; i++) { g.fillRect(i * 32, 0, 2, 256); g.fillRect(0, i * 32, 256, 2); } return tex(c, { aniso: 16 }); }
 
 // Beschriftungs-Atlas: [Text, Hintergrund, Schrift] -> UV-Kästchen
 export function signAtlas(list, cols = 4, W = 2048, rowH = 64) {

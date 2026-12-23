@@ -1,6 +1,6 @@
 // Handgebaute Orte: Werkshalle zum Durchfahren, Museum, Windkanal, Kirchen, Burgen, Ortsschilder, Ladenschilder.
 import * as THREE from 'three';
-import { Geo } from './world.js';
+import { Geo } from './geo.js';
 import { C, rnd } from './map.js';
 import { CELL, cellUV, signAtlas, textBoard } from './textures.js';
 import { buildCar, CARS } from './cars.js';

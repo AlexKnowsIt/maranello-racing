@@ -8,11 +8,11 @@ import { LL } from './landmarks.js';
 export const RACES = [
   { id: 'fiorano', n: 'Pista di Fiorano', laps: 3, opp: 5, race: 1 },
   { id: 'giro', n: 'Giro di Maranello', laps: 3, opp: 5, w: [[-100, 250], [22, 625], [620, 130], [545, 72, 1], [60, -40, 1], [-155, 50]], serv: 1 },
-  { id: 'quartiere', n: 'Giro del Quartiere', laps: 5, opp: 3, w: [[158, 404, 1], [174, 260, 1], [111, 221, 1], [87, 394, 1]] },
+  { id: 'quartiere', n: 'Giro del Quartiere', laps: 5, opp: 3, w: [[158, 404, 1], [231, 294, 1], [322, 258, 1], [482, 285, 1], [393, 442, 1], [331, 432, 1]] },
   { id: 'fabbrica', n: 'Fabbrica Sprint', laps: 1, opp: 0, factory: 1 },
   { id: 'superstrada', n: 'Superstrada Modena', laps: 1, opp: 0, traffic: 1, w: [[545, -500], [-3990, -2350], [900, -10600]] },
-  { id: 'collina', n: 'Salita in Collina', laps: 1, opp: 4, w: [[174, 240, 1], [168, 330, 1], [158, 404, 1], [20, 700], [-1000, 4950]] },
-  { id: 'grangiro', n: 'Il Gran Giro', laps: 1, opp: 5, w: [[174, 240, 1], [168, 330, 1], [158, 404, 1], [545, -500], [-3990, -2350], [900, -10600], [4700, -7450], [3000, -4000], [2560, 0], [560, -60]] },
+  { id: 'collina', n: 'Salita in Collina', laps: 1, opp: 4, w: [[322, 258, 1], [231, 294, 1], [158, 404, 1], [20, 700], [-1000, 4950]] },
+  { id: 'grangiro', n: 'Il Gran Giro', laps: 1, opp: 5, w: [[322, 258, 1], [231, 294, 1], [158, 404, 1], [545, -500], [-3990, -2350], [900, -10600], [4700, -7450], [3000, -4000], [2560, 0], [560, -60]] },
 ];
 const G = 9.81;
 export function grip(s, v) { return s.mu * (G + s.df * v * v * (s.f1 ? 1.2 : .55) / s.kg); }

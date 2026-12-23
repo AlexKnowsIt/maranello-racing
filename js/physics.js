@@ -75,6 +75,7 @@ export class CarPhysics {
       for (const c of m.touching(px, pz, 6)) {
         for (const r of m.rails(c)) { if (Math.abs(r[0] - px) > 14 || Math.abs(r[1] - pz) > 14) continue; const g = m.h(r[0], r[1]), top = g + Math.max(r[4], r[5]) + .7, lo = r[6] ? top - 1.9 : g - 1; if (y < top && y + 1 > lo) test(r[0], r[1], r[2], r[3], R + .05); }
         for (const w of m.barr[c]) if (w[0] !== 2 && y < m.h(w[1], w[2]) + 1.2 && Math.min(w[1], w[3]) - 4 < px && Math.max(w[1], w[3]) + 4 > px && Math.min(w[2], w[4]) - 4 < pz && Math.max(w[2], w[4]) + 4 > pz) test(w[1], w[2], w[3], w[4], R + .08);
+        for (const w of world.walls?.(c) || []) if ((px - w[0]) * w[4] + (pz - w[1]) * w[5] < 0 && Math.abs(w[0] - px) < 7 && Math.abs(w[1] - pz) < 7) /* Zäune halten nur von der Straße aus, so bleibt niemand im Garten gefangen */ test(w[0], w[1], w[2], w[3], R + .1);
         for (const [tx, tz, tr] of world.solids(c)) if (Math.abs(tx - px) < 5 && Math.abs(tz - pz) < 5) test(tx, tz, tx, tz, R + (tr || .22));
       }
       for (const c of m.touching(px, pz, 125)) for (const b of m.bIn[c]) if (b.x0 - 4 < px && b.x1 + 4 > px && b.z0 - 4 < pz && b.z1 + 4 > pz && y < m.h(b.cx, b.cz) + b.h) for (const w of m.bWalls(b)) test(w[0], w[1], w[2], w[3]);
