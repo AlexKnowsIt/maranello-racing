@@ -17,6 +17,10 @@ Du startest vor dem Werkstor und fährst, wohin du willst: durch Maranello, Fior
 | ![Fahrt am Museo Ferrari vorbei](docs/stadt.jpg) | ![Fahrt durch die Werkshalle](docs/werkshalle.jpg) |
 | **Museo Ferrari:** Straßen und Gebäude folgen den echten Kartendaten. | **Werksdurchfahrt:** mitten durch die Montagelinien. Je schneller, desto mehr Punkte. |
 
+![Kreisel an der Via Nazionale mit Pferd, Kirche San Biagio und Wohnhäusern](docs/zentrum.jpg)
+
+Im Zentrum sind Kreisel, San Biagio, Rathaus, Auditorium und Museumsvorplatz eigens nachgebaut.
+
 Unterwegs gibt es Punkte und Boost:
 
 | Aktion | Belohnung |

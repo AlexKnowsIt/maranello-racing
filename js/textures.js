@@ -94,6 +94,9 @@ export function facadeTex() {
 // ---- Atlas mit Löchern (alphaTest): Zäune, Geländer, Laub. 4×2 Felder
 export const GIT = { SCHMUCK: 0, WELLE: 1, STEIN: 2, STAB: 3, BETON: 4, LAUB: 5, PALME: 6, VOLL: 7 };
 export const gitUV = i => { const u = (i % 4) / 4, v = 1 - (((i / 4) | 0) + 1) / 2, e = .004; return [u + e, v + e, u + 1 / 4 - e, v + 1 / 2 - e]; };
+// Feld 7: Schild i (0 Zebrastreifen, 1 Vorfahrt achten, 2 Kreisverkehr) und ein weißer Punkt für Flächen ohne Muster
+export const schildUV = i => { const q = [[4, 4, 116, 116], [0, 130, 124, 242], [134, 134, 250, 250]][i]; return [.75 + q[0] / 1024, .5 - q[3] / 512, .75 + q[2] / 1024, .5 - q[1] / 512]; };
+export const VOLL = [.945, .42, .945, .42];
 export function gitterTex() {
   const P = 256, [c, g] = cv(P * 4, P * 2), cell = (i, f) => { g.save(); g.beginPath(); g.rect((i % 4) * P, ((i / 4) | 0) * P, P, P); g.clip(); g.translate((i % 4) * P, ((i / 4) | 0) * P); f(); g.restore(); };
   const bar = (x, y, w, h) => { g.fillStyle = '#f4f6f7'; g.fillRect(x, y, w, h); g.fillStyle = 'rgba(0,0,0,.3)'; w < h ? g.fillRect(x + w * .62, y, w * .38, h) : g.fillRect(x, y + h * .62, w, h * .38); };
@@ -104,7 +107,10 @@ export function gitterTex() {
   cell(4, () => { g.fillStyle = '#e4e5e3'; g.fillRect(0, 0, P, P); speckle(g, P, P, 2400, .1); g.fillStyle = 'rgba(0,0,0,.12)'; g.fillRect(0, 0, P, 10); g.fillRect(0, 246, P, 10); g.fillStyle = '#2a2d2f'; for (const x of [64, 192]) for (const y of [98, 152]) { g.beginPath(); g.moveTo(x, y - 26); g.lineTo(x + 8, y); g.lineTo(x, y + 26); g.lineTo(x - 8, y); g.fill(); } });
   cell(5, () => { for (let i = 0; i < 460; i++) { const a = R() * 6.283, r = Math.sqrt(R()) * 114, x = 128 + Math.cos(a) * r, y = 128 + Math.sin(a) * r, l = 58 + R() * 40; g.save(); g.translate(x, y); g.rotate(R() * 6.283); g.fillStyle = `rgb(${l * 2.45},${l * 2.55},${l * 2.2})`; g.beginPath(); g.moveTo(-12, 0); g.quadraticCurveTo(0, -10, 12, 0); g.quadraticCurveTo(0, 10, -12, 0); g.fill(); g.strokeStyle = 'rgba(0,0,0,.18)'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(-10, 0); g.lineTo(10, 0); g.stroke(); g.restore(); } });
   cell(6, () => { g.strokeStyle = '#cfd6bd'; g.lineWidth = 8; g.beginPath(); g.moveTo(0, 128); g.lineTo(250, 128); g.stroke(); for (let i = 0; i < 30; i++) for (const s of [-1, 1]) { const x = 8 + i * 8, l = 112 * Math.sin(Math.min(1, (i + 5) / 12) * 1.57) * (1 - i / 42); g.strokeStyle = i % 2 ? '#f2f5e6' : '#b9c29f'; g.lineWidth = 6; g.beginPath(); g.moveTo(x, 128); g.lineTo(x + 26, 128 + s * l); g.stroke(); } });
-  cell(7, () => { g.fillStyle = '#fff'; g.fillRect(0, 0, P, P); });
+  cell(7, () => { g.fillStyle = '#fff'; g.fillRect(0, 0, P, P); // oben rechts bleibt weiß, sonst Schilder: Zebrastreifen, Vorfahrt achten, Kreisverkehr
+    g.fillStyle = '#1557ab'; g.fillRect(4, 4, 112, 112); g.fillStyle = '#fff'; g.beginPath(); g.moveTo(60, 14); g.lineTo(108, 104); g.lineTo(12, 104); g.fill(); g.fillStyle = '#111'; g.beginPath(); g.arc(62, 42, 7, 0, 7); g.fill(); g.strokeStyle = '#111'; g.lineWidth = 7; g.beginPath(); g.moveTo(61, 50); g.lineTo(60, 72); g.lineTo(46, 96); g.moveTo(60, 72); g.lineTo(74, 96); g.moveTo(46, 66); g.lineTo(60, 55); g.lineTo(76, 68); g.stroke();
+    g.clearRect(0, 128, 256, 128); g.fillStyle = '#c4161c'; g.beginPath(); g.moveTo(4, 134); g.lineTo(120, 134); g.lineTo(62, 238); g.fill(); g.fillStyle = '#fff'; g.beginPath(); g.moveTo(26, 147); g.lineTo(98, 147); g.lineTo(62, 212); g.fill();
+    g.fillStyle = '#1557ab'; g.beginPath(); g.arc(192, 192, 56, 0, 7); g.fill(); g.strokeStyle = '#fff'; g.lineWidth = 9; for (let i = 0; i < 3; i++) { g.beginPath(); g.arc(192, 192, 32, i * 2.094 + .3, i * 2.094 + 1.75); g.stroke(); } });
   return tex(c, { repeat: false });
 }
 // Gehwegbeläge: Polygonalplatten aus Porphyr (wie überall in der Emilia) und Betonplatten

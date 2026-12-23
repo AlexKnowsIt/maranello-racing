@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { C, F, CH, drivable, rnd } from './map.js';
 import { poolTex, noiseTex, asphaltTex, roofTex, facadeTex, CELL, cellUV, gitterTex, GIT, gitUV, plattenTex, fliesenTex } from './textures.js';
 import { Geo, lin, mul, WHITE_UV } from './geo.js';
-import { STIL, STRASSE, BR, rahmen, flaeche, balkon, reihenhaus, dachterrasse, zerlegen, zaeune, parken, modelle, spielplatz } from './detail.js';
+import { STIL, STRASSE, BR, rahmen, flaeche, balkon, reihenhaus, dachterrasse, zerlegen, zaeune, parken, modelle, spielplatz, furtschild } from './detail.js';
 
 const KLINKER = ['#c9a08c', '#c4957f', '#bd8a72', '#cdab98', '#b98068'].map(lin);
 const WALLS = ['#e6b678', '#dfa184', '#f1dfbd', '#eecb80', '#cd8b64', '#e9e2d4', '#f4eee0', '#d9b48c', '#e8c39d', '#d6d9c6', '#efb98f', '#c97f5b'].map(lin);
@@ -100,7 +100,8 @@ export class World {
     const cyl = (a, b, h, n = 6) => new THREE.CylinderGeometry(a, b, h, n);
     this.trees = modelle();
     const grey = col('#6f757a'), dk = col('#33383c'), P = this.props = {};
-    { const g = new Geo(); g.add(cyl(.06, .1, 7), M(0, 3.5, 0), grey); g.box(0, 6.95, .7, .1, .1, 1.5, grey); g.box(0, 6.86, 1.5, .28, .12, .7, dk); P.lamp = { geo: g.geometry(), r: .25, m: 1 }; }
+    { const g = new Geo(); g.add(cyl(.05, .09, 6.6, 8), M(0, 3.3, 0), dk); g.add(cyl(.5, .1, .42, 12), M(0, 6.75, 0), dk); g.add(cyl(.52, .52, .06, 12), M(0, 6.99, 0), dk); P.lamp = { geo: g.geometry(), r: .25, m: 1 }; } // Schalenleuchte wie im Zentrum
+    P.furt = { geo: furtschild(), r: .2, m: .6, mat: this.mat.gitter };
     { const g = new Geo(); g.add(cyl(.045, .07, 3.7, 8), M(0, 1.85, 0), col('#a9b0b4')); g.add(cyl(.12, .06, .16, 8), M(0, 3.74, 0), dk); g.add(new THREE.SphereGeometry(.22, 12, 6, 0, 6.2832, 0, 1.3), M(0, 3.98, 0), col('#565c60')); P.kugel = { geo: g.geometry(), r: .2, m: .8 }; }
     { const g = new Geo(); g.add(cyl(.06, .08, 3.4), M(0, 1.7, 0), dk); g.box(0, 2.5, .12, .34, .95, .22, dk); for (const [y, c] of [[3.2, '#d8261c'], [2.92, '#4a3a10'], [2.64, '#0f3a1c']]) g.box(0, y, .25, .19, .19, .04, col(c)); P.signal = { geo: g.geometry(), r: .25, m: 1 }; }
     { const g = new Geo(); g.box(0, .42, 0, 1.6, .07, .45, col('#80552f')); g.box(0, .5, -.22, 1.6, .4, .05, col('#80552f')); g.box(-.6, 0, 0, .06, .42, .4, dk); g.box(.6, 0, 0, .06, .42, .4, dk); P.bench = { geo: g.geometry(), r: .7, m: .5 }; }
@@ -256,7 +257,7 @@ export class World {
     for (let i = 0; i < n; i++) { const y = m.h(p[2 * i], p[2 * i + 1]); if (y < lo) lo = y; if (y > hi) hi = y; }
     const base = b.ganz ? m.h(b.ganz.cx, b.ganz.cz) : Math.min(hi, lo + 2), top = base + b.h, ind = b.k === 2 || b.k === 10, U = (i, q, s = 0) => rnd(b.cx + i * 3.7 + s, b.cz + q * 5.3);
     if (b.k === 6) { for (let i = 0; i < n; i++) wall.box(p[2 * i] * .94 + b.cx * .06, lo - .3, p[2 * i + 1] * .94 + b.cz * .06, .3, b.h + .3, .3, lin('#9aa0a4')); this.slab(p, top, .45, wall, lin('#d8d8d4')); return; }
-    const cw = ind ? 6 : 3.1, fh = ind ? b.h : b.k === 3 ? Math.min(6, b.h) : b.k === 4 || b.k === 8 ? 3.6 : 3.05, sock = st.sockel || 0, fl = Math.max(1, Math.round((b.h - sock) / fh)), H = (b.h - sock) / fl;
+    const cw = ind ? 6 : 3.1, fh = ind ? b.h : b.k === 3 ? Math.min(6, b.h) : b.k === 4 || b.k === 8 ? 3.6 : st.zu ? 4.4 : 3.05, sock = st.sockel || 0, fl = Math.max(1, Math.round((b.h - sock) / fh)), H = (b.h - sock) / fl;
     const plain = b.a < 45 || b.k === 7, style = rnd(b.cz + 1, b.cx + 2), old = b.k === 5;
     const shut = style < .45 ? K.SHUT_OPEN : style < .75 ? K.HALFSHUT : K.WINDOW, open = [];
     for (let i = 0; i < n; i++) {
@@ -266,7 +267,7 @@ export class World {
       if (sock) for (let s = 0; s < q; s++) { const A = [ax + (bx - ax) * s / q, az + (bz - az) * s / q], B = [ax + (bx - ax) * (s + 1) / q, az + (bz - az) * (s + 1) / q]; wall.quad([B[0], base - .3, B[1]], [A[0], base - .3, A[1]], [A[0], base + sock, A[1]], [B[0], base + sock, B[1]], cellUV(st.garagen && street && s % 4 < 3 ? K.BRICKGAR : K.SOCKEL), [.95, .94, .9]); }
       if (st.reihe && street && r3) reihenhaus(wall, git, r3, base, top, sock, b.cx);
       if (r3) { if (st.band) for (let f = 1; f <= fl; f++) flaeche(wall, r3, 0, l, base + sock + f * H - .22, base + sock + f * H, .03, WHITE_UV, [.62, .64, .64]); else if (!sock) flaeche(wall, r3, 0, l, base - .8, base + .55, .04, WHITE_UV, mul(wc, .62)); }
-      const balk = r3 && !st.reihe && (b.k === 1 && l > 9 || street && l > 6 && style > .35) ? (s, f) => f + (sock ? 1 : 0) > 0 && (b.k === 1 ? (s + (style > .5 && !st.band ? f : 0)) % 4 < 2 && s < q - (q & 1) : s === (q >> 1)) : () => false;
+      const balk = r3 && !st.reihe && !st.zu && (b.k === 1 && l > 9 || street && l > 6 && style > .35) ? (s, f) => f + (sock ? 1 : 0) > 0 && (b.k === 1 ? (s + (style > .5 && !st.band ? f : 0)) % 4 < 2 && s < q - (q & 1) : s === (q >> 1)) : () => false;
       if (r3 && !st.reihe) for (let f = 0; f < fl; f++) for (let s = 0; s < q; s++) if (balk(s, f) && !(s && balk(s - 1, f) && b.k === 1 && s % 4 !== 0 && st.band)) { let e = s; while (e + 1 < q && balk(e + 1, f)) e++; balkon(wall, git, r3, s * l / q + .15, (e + 1) * l / q - .15, base + sock + f * H, H, st.balkon, U(i * 7 + s, f, 9)); s = e; }
       for (let s = 0; s < q; s++) {
         const t0 = s / q, t1 = (s + 1) / q, x0 = ax + (bx - ax) * t0, z0 = az + (bz - az) * t0, x1 = ax + (bx - ax) * t1, z1 = az + (bz - az) * t1;
@@ -285,6 +286,7 @@ export class World {
           else if (balk(s, f)) k = K.BALCONY;
           else if (b.k === 1 && l > 9) k = u < .12 ? K.SHUT_CLOSED : u < .9 ? shut : K.PLASTER;
           else k = u < .14 ? K.SHUT_CLOSED : u < .72 ? shut : K.PLASTER;
+          if (st.zu && k !== K.DOOR && l > 5) k = f ? K.SHUT_CLOSED : K.WINDOW;
           if (st.bullauge && !f) k = K.BRICKHOLE; if (st.ziegel) k = BR[k] ?? k; else if (k === K.BALCONY && r3) k = K.BALCONY;
           wall.quad([x1, f || sock || gap ? y0 : lo - .8, z1], [x0, f || sock || gap ? y0 : lo - .8, z0], [x0, y1, z0], [x1, y1, z1], cellUV(k), wc);
         }
@@ -342,12 +344,15 @@ export class World {
     const m = this.map, c = o.c, P = Object.fromEntries(this.kindMeshes.map(k => [k, []])), dirAt = (x, z) => { const k = m.nearestSeg(x, z, q => q <= C.SERVICE, 0); if (k < 0) return 0; const [, t] = m.proj(k, x, z), px = m.X[k] + (m.X[k + 1] - m.X[k]) * t - x, pz = m.Z[k] + (m.Z[k + 1] - m.Z[k]) * t - z; return Math.atan2(px, pz); };
     for (const k of m.segs[c]) { const e = m.E[k], cl = m.ec[e]; if (!(m.ef[e] & F.SIDEWALK) || m.lifted[e] || cl > C.LIVING) continue; const per = cl <= C.TERTIARY ? 32 : 26;
       for (let s = Math.ceil((m.S[k] - per / 2) / per) * per + per / 2; s < m.S[k + 1]; s += per) { if (s < m.S[k] || s < 9 || s > m.el[e] - 9) continue; const t = (s - m.S[k]) / (m.S[k + 1] - m.S[k]), sd = Math.round(s / per) & 1 ? 1 : -1, w = (m.ew[e] / 2 + 1.35) * sd, x = m.X[k] + (m.X[k + 1] - m.X[k]) * t + m.NX[k] * w, z = m.Z[k] + (m.Z[k + 1] - m.Z[k]) * t + m.NZ[k] * w; if (m.onRoad(x, z, .5) || m.inBuilding(x, z, .3)) continue; P[cl >= C.RESIDENTIAL ? 'kugel' : 'lamp'].push([x, z, 1, 0, Math.atan2(-m.NX[k] * sd, -m.NZ[k] * sd)]); } }
-    for (const t of ['signal', 'bench', 'bin', 'bus', 'pylon', 'fountain']) for (let [x, z] of m.pts[t]?.[c] || []) {
+    for (const t of ['signal', 'bench', 'bin', 'bus', 'pylon', 'fountain']) for (let [x, z] of m.pts[t]?.[c] || []) { if (t === 'fountain' && Math.hypot(x - 24, z - 629) < 16) continue; // dort steht die Kreiselinsel
+     
       if (t === 'signal' || t === 'bus') { const k = m.nearestSeg(x, z, q => q <= C.LIVING, 0); if (k < 0) continue; const w = m.ew[m.E[k]] / 2 + 1.5, side = (x - m.X[k]) * m.NX[k] + (z - m.Z[k]) * m.NZ[k] < 0 && !(m.ef[m.E[k]] & F.ONEWAY) ? -1 : 1, d = (x - m.X[k]) * m.NX[k] + (z - m.Z[k]) * m.NZ[k]; x += m.NX[k] * (w * side - d); z += m.NZ[k] * (w * side - d); }
       if (m.onRoad(x, z, .3) || m.inBuilding(x, z)) continue; P[t].push([x, z, 1, 0, t === 'pylon' ? rnd(x, z) * 3 : dirAt(x, z)]);
     }
-    for (const k of this.kindMeshes) { const me = this.inst(g, this.props[k].geo, this.mat.prop, P[k], true, 1); P[k].forEach(([x, z, , , rot], i) => this.props[k].solid ? o.trees.push([x, z, this.props[k].r]) : o.props.push({ x, z, r: this.props[k].r, me, i, k, rot })); }
-    for (const [k, geo, v, h] of [['lamp', GLOW, 1.5, 6.84], ['kugel', KUGEL, 0, 3.92]]) { // Leuchtkörper und nächtlicher Lichtkreis
+    for (const [x, z] of m.pts.zebra?.[c] || []) { const k = m.nearestSeg(x, z, q => q <= C.LIVING, 0); if (k < 0 || m.proj(k, x, z)[0] > 3 || m.L[k] > .1) continue; const w = m.ew[m.E[k]] / 2 + .55, nx = m.NX[k], nz = m.NZ[k]; // Schild je Fahrtrichtung rechts vor dem Zebrastreifen
+      for (const s of [1, -1]) { const px = x + nx * w * s + nz * 2.1 * s, pz = z + nz * w * s - nx * 2.1 * s; if (!m.onRoad(px, pz, .2) && !m.inBuilding(px, pz, .3)) P.furt.push([px, pz, 1, 0, Math.atan2(nz * s, -nx * s)]); } }
+    for (const k of this.kindMeshes) { const me = this.inst(g, this.props[k].geo, this.props[k].mat || this.mat.prop, P[k], true, 1); P[k].forEach(([x, z, , , rot], i) => this.props[k].solid ? o.trees.push([x, z, this.props[k].r]) : o.props.push({ x, z, r: this.props[k].r, me, i, k, rot })); }
+    for (const [k, geo, v, h] of [['lamp', GLOW, 0, 6.94], ['kugel', KUGEL, 0, 3.92]]) { // Leuchtkörper und nächtlicher Lichtkreis
       const gl = this.inst(g, geo, this.mat.lampGlow, P[k].map(([x, z, , , r]) => [x + Math.sin(r) * v, z + Math.cos(r) * v, 1, 0, r, m.h(x, z) + h]), false, 1), po = this.inst(g, POOL, this.mat.pool, P[k].map(([x, z, , , r]) => [x + Math.sin(r) * 2, z + Math.cos(r) * 2, k === 'lamp' ? 1 : .7, 0, r, m.h(x, z) + .16]), false, 1);
       if (gl) { gl.receiveShadow = false; po.receiveShadow = false; po.renderOrder = 7; } o.licht = { ...o.licht, [k]: gl ? [gl, po] : [] };
     }
@@ -355,4 +360,4 @@ export class World {
 }
 const POOL = new THREE.PlaneGeometry(21, 21).rotateX(-Math.PI / 2);
 const KUGEL = new THREE.SphereGeometry(.2, 14, 10);
-const GLOW = new THREE.BoxGeometry(.24, .04, .6);
+const GLOW = new THREE.CylinderGeometry(.4, .3, .1, 12).translate(0, -.42, 0);

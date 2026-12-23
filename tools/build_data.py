@@ -159,7 +159,7 @@ for r in INFRA:
         if g.intersects(WORLD): layers.append((3, -g.area, g, "parking"))
 for r in load("water"):
     g = geo(r)
-    if not g.intersects(WORLD): continue
+    if not g.intersects(WORLD) or (r["level"] or 0) < 0: continue  # verrohrte Bäche bleiben unsichtbar
     if polys(g): layers.append((4, -g.area, g, "water"))
     elif r["class"] in ("river", "stream", "canal"): layers.append((4, 0, g.buffer(3.5 if r["class"] == "river" else 2.1), "water"))
 layers.sort(key=lambda l: (l[0], l[1]))
@@ -441,7 +441,9 @@ CMAP = dict(industrial=2, warehouse=2, hangar=2, church=3, chapel=3, apartments=
 CMAP2 = dict(religious=3, commercial=4, education=8, medical=8, civic=8, entertainment=8, industrial=2, agricultural=5)
 # Vor Ort anders als geschätzt: Punkt im Gebäude -> Art, Traufhöhe
 HAND = {(202, 274): (1, 7.4), (190, 307): (1, 9.2), (138, 374): (1, 16.4), (148, 329): (1, 13), (160, 290): (1, 12.6),
-        (218, 352): (8, 4.2), (226, 375): (8, 4), (205, 376): (8, 4)}
+        (218, 352): (8, 4.2), (226, 375): (8, 4), (205, 376): (8, 4), (64, 594): (1, 19), (37, 650): (1, 13.4), (56, 692): (1, 10.4), (-9, 602): (1, 10),
+        (90, 758): (8, 8.6), (125, 723): (1, 15.8), (97, 712): (1, 7),
+        (-35, 705): (0, 9.3), (-51, 677): (0, 7.2), (-82, 356): (1, 12.4), (-129, 399): (1, 9.3), (-394, 220): (4, 5.4)}
 buildings, marks = [], {}
 works = shapely.union_all([geo(r) for r in LU if name(r).startswith("Ferrari spa") or "Gestione Sportiva" in name(r)])
 HALL = Point(-50, -130)  # große Halle am Viale Enzo Ferrari: im Spiel durchfahrbar

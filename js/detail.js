@@ -1,16 +1,16 @@
 // Alles, was die Wohnstraßen lebendig macht: Balkone, Reihenhäuser, Zäune, Vorgärten, geparkte Autos, Bäume aus Laubkarten.
 import * as THREE from 'three';
 import { C, F, CH, rnd } from './map.js';
-import { CELL as K, cellUV, GIT, gitUV } from './textures.js';
+import { CELL as K, cellUV, GIT, gitUV, VOLL, schildUV } from './textures.js';
 import { Geo, lin, mul, WHITE_UV } from './geo.js';
 import { trafficGeos } from './cars.js';
 
 const hex = o => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, lin(v)]));
 const F1 = hex({ weiss: '#f0eee8', beton: '#d6d8d5', silber: '#aab1b6', dunkel: '#4c5358', orange: '#eb9540', sand: '#e6c380', rost: '#b5664a', gruen: '#4f7a53', braun: '#6b564b', stein: '#b5b0a5', hecke: '#4c6a2c', putz: '#e4e1d8' });
-const VOLL = [.9, .25, .9, .25]; // weißes Feld im Gitter-Atlas
 
 // Gebäude mit bekanntem Aussehen: Punkt im Gebäude, dann Stil. Alle anderen würfelt World.stil().
 const REIHE = { ziegel: lin('#b98f7c'), dach: lin('#55463f'), trauf: 1.35, giebel: 1, sockel: 1.35 };
+const KLINKER = { ziegel: lin('#d3bba6'), trauf: .9, balkon: 'stab' };
 export const STIL = [
   [202, 274, { ...REIHE, teile: [[0, .2, .15], [.2, .4, 0], [.4, .6, .15], [.6, .8, 0], [.8, 1, .15]], reihe: 1 }],
   [190, 307, { ...REIHE, ziegel: lin('#bf8973'), sockel: 2.7, garagen: 1, balkon: 'welle', trauf: .9, dach: lin('#6b564c'), teile: [[0, .24, 0], [.24, .46, .2], [.46, .7, 0], [.7, 1, -3.1]] }],
@@ -19,13 +19,20 @@ export const STIL = [
   [160, 290, { ziegel: lin('#b98470'), balkon: 'beton', dach: lin('#b8745a'), trauf: 1, band: 1 }],
   [203, 252, { ziegel: lin('#b98872'), balkon: 'beton', trauf: .9 }],
   [218, 352, { putz: lin('#f2d58c'), flach: 1, gesims: 1 }], [226, 375, { putz: lin('#e8a07c'), flach: 1, gesims: 1 }], [205, 376, { putz: lin('#a9cbb8'), flach: 1, gesims: 1 }],
+  // Zentrum
+  [64, 594, { ziegel: lin('#c6aa9c'), balkon: 'stab', band: 1, trauf: 1.1, dach: lin('#b9745a') }], [37, 650, { putz: lin('#d8c9a2'), trauf: .9 }], [56, 692, { putz: lin('#c3b196'), balkon: 'stab', trauf: .9 }], [-9, 602, { putz: lin('#dcc09c'), trauf: .8 }],
+  [-34, 730, { putz: lin('#dd9a70'), trauf: .7, palazzo: 1 }], [-35, 705, { putz: lin('#ecd592'), flach: 1, gesims: 1, palazzo: 1, zu: 1 }], [-51, 677, { putz: lin('#e6e6e3'), flach: 1, gesims: 1 }], [-394, 220, { putz: lin('#f1f0ec'), flach: 1, gesims: 1 }],
+  [-82, 356, { ...KLINKER, flach: 1 }], [-129, 399, { ...KLINKER, flach: 1 }], ...[[-66, 415], [-87, 421], [-109, 428], [-130, 435], [-112, 348], [-71, 387], [-129, 372]].map(([x, z]) => [x, z, KLINKER]),
+  [90, 758, { ziegel: lin('#b98c7c'), flach: 1 }], [125, 723, { putz: lin('#dcb3a0'), balkon: 'stab', trauf: .9 }], [97, 712, { ziegel: lin('#c4a698'), balkon: 'beton', trauf: .8 }], [18, 728, { putz: lin('#dd9a72'), flach: 1, gesims: 1 }],
 ];
 // Straßen mit bekanntem Belag (0 Asphalt, 1 Polygonalplatten, 2 Betonplatten), Randlinie und Zaunart je Seite
 export const STRASSE = { 'Via Flavio Gioia': { belag: 1, rand: 1, zaun: [0, 2], parken: .5 } };
 // Auffällige Bäume und Hecken: Modell (siehe modelle()), x, z, Größe
-export const GRUEN = [[0, 153.5, 351, 1.35], [0, 150.5, 354, 1.1], [1, 147, 350, 1.3], [1, 158, 312, 1.25], [7, 224, 303.5, 1.05], [7, 214, 301.8, .95], [7, 205, 300.6, .9], [9, 222, 285, .9], [0, 197, 281.9, .5], [0, 189, 280.6, .45], [0, 227, 288, .7], [6, 159, 360, .7], [6, 157, 366, .7], [8, 238, 306, .9], [8, 241, 288.5, 1], [6, 155.5, 372, .6], [0, 244, 368, 1], [0, 226, 392, 1.1], [0, 240, 390, 1.2]];
+export const GRUEN = [[0, 153.5, 351, 1.35], [0, 150.5, 354, 1.1], [1, 147, 350, 1.3], [1, 158, 312, 1.25], [7, 224, 303.5, 1.05], [7, 214, 301.8, .95], [7, 205, 300.6, .9], [9, 222, 285, .9], [0, 197, 281.9, .5], [0, 189, 280.6, .45], [0, 227, 288, .7], [6, 159, 360, .7], [6, 157, 366, .7], [8, 238, 306, .9], [8, 241, 288.5, 1], [6, 155.5, 372, .6], [0, 244, 368, 1], [0, 226, 392, 1.1], [0, 240, 390, 1.2],
+  [10, 29, 752, 1.1], [10, 36, 734, 1], [10, 47, 562, 1.05], [10, 116, 748, .8], [10, 19, 567, 1.05], [7, 26, 563, 1.1], [1, 43, 570, 1], [1, 41, 566, 1.1], [0, 50, 611, 1.3], [0, 45, 616, 1.1], [0, 8, 606, 1.3], [3, 84, 795, .7], [1, 72, 797, 1], [0, 74, 735, .9],
+  ...[[-38, 398], [-42, 384], [-45, 374], [-32, 395], [-93, 391], [-95, 397], [-108, 389]].map(([x, z], i) => [9, x, z, .85 + i % 3 * .12]), [7, -86, 385, 1.2], [7, -101, 398, 1]];
 // Putzfelder -> gleiche Öffnung im Klinker
-export const BR = { [K.PLASTER]: K.BRICK, [K.SHUT_OPEN]: K.BRICKWIN, [K.HALFSHUT]: K.BRICKSHUT, [K.WINDOW]: K.BRICKSHUT, [K.SHUT_CLOSED]: K.BRICKSHUT, [K.ROLL]: K.BRICKSHUT, [K.BALCONY]: K.BRICKDOOR, [K.GARAGE]: K.BRICKGAR, [K.DOOR]: K.BRICKDOOR };
+export const BR = { [K.PLASTER]: K.BRICK, [K.SHUT_OPEN]: K.BRICKWIN, [K.HALFSHUT]: K.BRICKSHUT, [K.WINDOW]: K.BRICKSHUT, [K.SHUT_CLOSED]: K.BRICKSHUT, [K.ROLL]: K.BRICKSHUT, [K.BALCONY]: K.BRICKDOOR, [K.GARAGE]: K.BRICKGAR, [K.DOOR]: K.BRICKDOOR, [K.BAND]: K.BRICKSHUT };
 
 // Wandrahmen: u entlang der Wand, d nach außen
 export function rahmen(ax, az, bx, bz) { const l = Math.hypot(bx - ax, bz - az), dx = (bx - ax) / l, dz = (bz - az) / l; return { l, ax, az, dx, dz, nx: dz, nz: -dx, yaw: Math.atan2(-dz, dx), P(u, y, d) { return [ax + dx * u + dz * d, y, az + dz * u - dx * d]; } }; }
@@ -72,7 +79,7 @@ export function zerlegen(b, teile) {
 
 // ---- Vorgärten: Zaun am Gehweg, sobald dahinter ein Wohnhaus steht. Liefert Kollisionswände in o.walls und Pflanzen in o.gruen
 export function* zaeune(W, o, wall, roof, git) {
-  const m = W.map, c = o.c, X0 = m.x0 + (c % m.cx) * CH, Z0 = m.z0 + ((c / m.cx) | 0) * CH, near = []; o.walls = []; o.gruen = GRUEN.filter(([, x, z]) => m.ci(x, z) === c);
+  const m = W.map, c = o.c, X0 = m.x0 + (c % m.cx) * CH, Z0 = m.z0 + ((c / m.cx) | 0) * CH, near = []; o.walls = []; o.gruen = GRUEN.filter(([, x, z]) => m.ci(x, z) === c && !m.onRoad(x, z, .8) && !m.inBuilding(x, z));
   for (const q of m.touching(X0 + CH / 2, Z0 + CH / 2, CH)) for (const b of m.bIn[q]) if (b.x1 > X0 - 20 && b.x0 < X0 + CH + 20 && b.z1 > Z0 - 20 && b.z0 < Z0 + CH + 20) near.push(b);
   const inB = (x, z) => near.find(b => x > b.x0 && x < b.x1 && z > b.z0 && z < b.z1 && W.inP(b.p, x, z)), B = 3; let zahl = 0;
   const at = (e, k, s) => { while (k < m.es[e + 1] - 2 && m.S[k + 1] < s) k++; const t = Math.min(1, (s - m.S[k]) / (m.S[k + 1] - m.S[k] || 1)), f = (a) => a[k] + (a[k + 1] - a[k]) * t; return [f(m.X), f(m.Z), f(m.NX), f(m.NZ)]; };
@@ -87,9 +94,7 @@ export function* zaeune(W, o, wall, roof, git) {
         const h = rnd(b.cx, b.cz), u = rnd(mx, mz), gross = b.k === 1 && !b.st?.reihe && !b.st?.garagen; let art = b.k === 8 ? 5 : b.st?.terrasse ? 6 : b.st?.reihe ? 0 : b.st?.garagen ? 2 : gross ? (h < .55 ? 4 : 3) : [0, 1, 2, 3, 4, 1][(h * 6) | 0]; if (art === 6) continue; // offener Rasen
         const r = rahmen(ax, az, bx, bz), ya = m.h(ax, az), yb = m.h(bx, bz), y = Math.min(ya, yb), tor = !gross && b.k !== 8 && i % 5 === 1, pforte = !gross && b.k !== 8 && i % 5 === 3; o.walls.push([ax, az, bx, bz, nx, nz]); zahl++;
         const pc = art === 2 ? F1.stein : F1.putz, mh = art === 4 ? 0 : tor ? .06 : art ? .42 : .22; if (mh) kasten(wall, r, r.l / 2, y - .3, 0, r.l, mh + .3, .22, pc);
-        if (art === 4) { kasten(wall, r, r.l / 2, y - .2, 0, r.l + .1, 1.35, .6, F1.hecke); // Hecke: Kern mit Laubkarten rundum
-          for (let q = 0; q < 3; q++) for (const f of [-1, 1]) { const v = r.P(.5 + q, 0, .36 * f), w = rnd(q + f, u); karte(git, v[0], y + .55 + w * .12, v[2], 1.7, Math.atan2(r.nx * f, r.nz * f) + (w - .5) * .3, -.05, mul(F1.hecke, 1.3 + w * .7), [r.nx * f * .8, .5, r.nz * f * .8]); }
-          for (let q = 0; q < 3; q++) { const v = r.P(.5 + q, 0, 0); karte(git, v[0], y + 1.18, v[2], 1.6, r.yaw, -1.45, mul(F1.hecke, 1.9 + rnd(u, q) * .5), [0, 1, 0]); } continue; }
+        if (art === 4) { hecke(wall, git, r, y, u); continue; }
         const [gk, gc] = art === 0 ? [GIT.SCHMUCK, F1.silber] : art === 1 ? [GIT.WELLE, F1.weiss] : art === 2 ? (i % 5 === 2 || tor ? [GIT.STAB, F1.silber] : [GIT.STEIN, F1.weiss]) : art === 5 ? [GIT.STAB, [F1.orange, F1.gruen, F1.sand, F1.rost][i & 3]] : [GIT.STAB, h < .5 ? F1.gruen : F1.dunkel], gh = art === 2 && gk === GIT.STEIN ? .75 : tor ? 1.35 : .95, n = 2;
         for (let q = 0; q < n; q++) flaeche(git, r, r.l * q / n, r.l * (q + 1) / n, y + mh, y + mh + gh, 0, gitUV(gk), gc);
         if (art !== 5) { const hoch = tor || i % 5 === 2 || pforte || i % 5 === 4 ? 1.65 : 1.45; kasten(wall, r, 0, y - .3, 0, .36, hoch + .3, .36, pc); kasten(wall, r, 0, y + hoch, 0, .48, .1, .48, F1.stein); }
@@ -115,7 +120,7 @@ export function parken(W, o, mark, g) {
     for (let i = Math.ceil(m.S[k] / per); i * per < m.S[k + 1]; i++) {
       const s = i * per; if (s < 11 || s > m.el[e] - 11) continue; const t = (s - m.S[k]) / (m.S[k + 1] - m.S[k]), x = m.X[k] + (m.X[k + 1] - m.X[k]) * t, z = m.Z[k] + (m.Z[k + 1] - m.Z[k]) * t, nx = m.NX[k], nz = m.NZ[k];
       if (res) { const sd = rnd(e, (s / 45) | 0) < .5 ? 1 : -1; if (rnd(x, z + e) > dicht) continue; const d = (m.ew[e] / 2 + .82) * sd, px = x + nx * d, pz = z + nz * d; if (m.inBuilding(px, pz, 1) || m.onRoad(px + nx * sd * .4, pz + nz * sd * .4, .1) || zebra(m, px, pz)) continue; set(px, pz, Math.atan2(nz, -nx) + (sd > 0 ? 0 : Math.PI)); }
-      else for (const sd of [1, -1]) { const P = d => [x + nx * d * sd, z + nz * d * sd], w = m.ew[e] / 2, q = P(w + 2.6); if (![6, 12, 11].includes(m.code(...q)) || m.onRoad(...q, 1.9) || m.inBuilding(...P(w + 1)) || m.inBuilding(...P(w + 5))) continue;
+      else for (const sd of [1, -1]) { const P = d => [x + nx * d * sd, z + nz * d * sd], w = m.ew[e] / 2, q = P(w + 2.6); if (![6, 12, 11, 15, 14].includes(m.code(...q)) || m.onRoad(...q, 1.9) || m.inBuilding(...P(w + 1)) || m.inBuilding(...P(w + 5))) continue;
         const a = P(w + .1), b = P(w + 5), tx = nz * .06, tz = -nx * .06, V = (p, f) => mark.v(p[0] + tx * f - nz * 1.3, m.h(...p) + .1, p[1] + tz * f + nx * 1.3, 0, 1, 0, p[0] / 7, p[1] / 7, F1.weiss), A = V(a, -1), B2 = V(a, 1), D = V(b, -1), H = V(b, 1); mark.i.push(A, B2, D, B2, H, D, A, D, B2, B2, D, H); if (rnd(q[0], q[1]) < .5) set(...q, Math.atan2(nx, nz) + (rnd(q[1], q[0]) < .5 ? Math.PI : 0)); }
     }
   }
@@ -146,5 +151,12 @@ export function modelle() {
   neu(g => { g.add(cyl(.09, .13, 1.7), at(0, .8, 0), rinde); krone(g, 0, 3.7, 0, 1.55, 2.5, 1.55, 40, 1.35, lin('#587a3a'), 10); });                                                                                     // Magnolie
   neu(g => { krone(g, 0, 1, 0, .95, 1, .95, 12, 1, lin('#5d7f3c'), 11); krone(g, 0, 1.15, 0, 1.05, 1, 1.05, 8, .75, lin('#d87a9a'), 12); });                                                                               // Oleander
   neu(g => { g.add(cyl(.13, .17, 2.9), at(0, 1.45, 0), lin('#7b6248')); const uv = gitUV(GIT.PALME); for (let i = 0; i < 16; i++) { const a = i * 2.4, l = 1.5 + (i % 3) * .15, up = .75 - (i % 4) * .38, c = Math.cos(a), s = Math.sin(a), w = .5, y = 2.95, P = (r, q, h) => [c * r - s * q, y + h, s * r + c * q], col = mul(lin('#7fa04a'), .7 + (i % 4) * .12), N = [c * .4, .8, s * .4], V = (p, u, v) => g.v(...p, ...N, u, v, col); const A = V(P(0, -w, 0), uv[0], uv[1]), B = V(P(0, w, 0), uv[0], uv[3]), mu = (uv[0] + uv[2]) / 2, D = V(P(l * .6, -w, up), mu, uv[1]), E = V(P(l * .6, w, up), mu, uv[3]), G = V(P(l * 1.1, -w, up - .55), uv[2], uv[1]), H = V(P(l * 1.1, w, up - .55), uv[2], uv[3]); g.i.push(A, B, D, B, E, D, D, E, G, E, H, G); } }); // Hanfpalme
+  neu(g => { g.add(cyl(.28, .5, 9.5, 8), at(0, 4.75, 0), lin('#4f4136')); const nadel = lin('#5d7a58'); for (let i = 0; i < 6; i++) { const y = 2.9 + i * 1.75, r = 5.6 - i * .85, n = 6 - (i >> 1); for (let j = 0; j < n; j++) { const a = j * 6.2832 / n + i * .9, l = r * (.55 + rnd(i, j) * .2); krone(g, Math.cos(a) * l, y + rnd(j, i) * .7, Math.sin(a) * l, r * .42, .55, r * .42, 9, 2, nadel, i * 7 + j); } } krone(g, 0, 13, 0, .9, 1.9, .9, 12, 1.4, nadel, 91); }); // Zeder: flache Etagen
   return T;
+}
+export function furtschild() { const g = new Geo(); g.box(0, 0, 0, .07, 2.5, .07, lin('#9aa1a6')); g.box(0, 2.2, 0, .62, .62, .03, lin('#7d8489')); const uv = g.u; for (let i = 0; i < uv.length; i += 2) { uv[i] = VOLL[0]; uv[i + 1] = VOLL[1]; } for (const s of [1, -1]) g.quad([-.32 * s, 2.19, .03 * s], [.32 * s, 2.19, .03 * s], [.32 * s, 2.83, .03 * s], [-.32 * s, 2.83, .03 * s], schildUV(0), [1, 1, 1]); return g.geometry(); }
+export function hecke(wall, git, r, y, u, h = 1.15) {
+  kasten(wall, r, r.l / 2, y - .2, 0, r.l + .1, h + .2, .6, F1.hecke); const n = Math.max(1, Math.round(r.l)); // Kern mit Laubkarten rundum
+  for (let q = 0; q < n; q++) { for (const f of [-1, 1]) { const v = r.P((q + .5) * r.l / n, 0, .36 * f), w = rnd(q + f, u); karte(git, v[0], y + h * .48 + w * .12, v[2], h * 1.48, Math.atan2(r.nx * f, r.nz * f) + (w - .5) * .3, -.05, mul(F1.hecke, 1.3 + w * .7), [r.nx * f * .8, .5, r.nz * f * .8]); }
+    const v = r.P((q + .5) * r.l / n, 0, 0); karte(git, v[0], y + h + .03, v[2], 1.6, r.yaw, -1.45, mul(F1.hecke, 1.9 + rnd(u, q) * .5), [0, 1, 0]); }
 }
