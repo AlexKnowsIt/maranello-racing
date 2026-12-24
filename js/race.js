@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { C } from './map.js';
 import { buildCar, CARS } from './cars.js';
 import { LL } from './landmarks.js';
+import { textBoard } from './textures.js';
 
 // w: Wegpunkte in Metern (x Ost, z Süd) um das Werk, raw: Punkte, die ohne Straßengraph direkt verbunden werden
 export const RACES = [
@@ -48,11 +49,17 @@ export class Race {
     const [x, z, yaw, k0] = start(base - (n ? g0 : 0)); P.reset(x, z, yaw, game.map.h(x, z) + c.lift[k0] + .1); this.idx = k0; this.s0 = this.prog = c.loop && n ? -g0 * c.st : k0 * c.st;
     this.opp = []; const ids = s.f1 ? ['f1'] : Object.keys(CARS).filter(k => k !== 'f1'), cols = ['#f2c200', '#123a7a', '#eceae4', '#15503a', '#101114', '#c1121a']; for (let i = 0; i < n; i++) { const car = buildCar(ids[(i + 1) % ids.length], cols[i % 6]); game.scene.add(car.root); const sk = .74 + .18 * i / Math.max(1, n - 1), row = g0 / 2 - 1 - (i >> 1); this.opp.push({ car, s: (base ? base : 0) * c.st - (row + (i & 1) * .5) * 2 * c.st - (n && base ? 0 : 0) , off: (i & 1 ? 1 : -1) * 1.7, v: 0, sk, prof: c.profile({ ...s, mu: s.mu * (.9 + .1 * sk) }, sk), rot: 0, yaw, push: 0, name: ['Rossi', 'Bianchi', 'Moretti', 'Galli', 'Conti', 'Ferri'][i] }); }
     if (n && base) this.opp.forEach(o => { o.s = Math.max(4, o.s); });
-    this.line(); this.gate();
+    this.line(); this.gate(); this.bogen(k0); game.leben.zuschauer(c);
   }
   line() { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute([-.75, 0, -.5, 0, 0, .35, 0, 0, .95, -.75, 0, .1, .75, 0, -.5, .75, 0, .1], 3)); g.setIndex([0, 3, 1, 3, 2, 1, 4, 1, 5, 5, 1, 2]); this.ln = new THREE.InstancedMesh(g, new THREE.MeshBasicMaterial({ transparent: true, opacity: .62, side: THREE.DoubleSide, depthWrite: false, fog: false, polygonOffset: true, polygonOffsetFactor: -8, polygonOffsetUnits: -60 }), 46); this.ln.frustumCulled = false; this.ln.renderOrder = 6; this.g.scene.add(this.ln); }
+  bogen(k0) { // aufblasbarer Startbogen quer über die Straße, die Pfosten stehen außerhalb der Fahrbahn
+    const c = this.c, m = this.g.map, i = c.at(this.c.loop ? 0 : k0 + 5), j = c.at(i + 1), G = this.sb = new THREE.Group(), w = c.hw[i] + 1.1, rot = new THREE.MeshPhysicalMaterial({ color: 0xc0140f, roughness: .45, clearcoat: .5 }), H = 5.6, x = c.c[i][0], z = c.c[i][1]; this.g.scene.add(G); if (c.def.race) return; // Fiorano hat ein festes Portal
+    const p = new THREE.CatmullRomCurve3([[-w, -.3], [-w * 1.01, H * .55], [-w * .93, H * .93], [-w * .7, H], [w * .7, H], [w * .93, H * .93], [w * 1.01, H * .55], [w, -.3]].map(q => new THREE.Vector3(q[0], q[1], 0)), false, 'catmullrom', .35), t = new THREE.Mesh(new THREE.TubeGeometry(p, 60, .42, 14), rot); t.castShadow = true; G.add(t);
+    const T = new THREE.MeshLambertMaterial({ map: textBoard(c.def.n.toUpperCase(), { bg: '#c0140f', fg: '#fff', w: 1024, h: 128 }), emissive: 0xffffff, emissiveIntensity: this.g.night ? .5 : .06 }); T.emissiveMap = T.map; for (const s of [1, -1]) { const b = new THREE.Mesh(new THREE.PlaneGeometry(w * 1.35, w * .17), T); b.position.set(0, H, s * .44); if (s < 0) b.rotation.y = Math.PI; G.add(b); }
+    G.position.set(x, m.h(x, z) + c.lift[i], z); G.rotation.y = Math.atan2(c.c[j][0] - x, c.c[j][1] - z);
+  }
   gate() { const g = this.gt = new THREE.Group(), m = new THREE.MeshBasicMaterial({ color: 0xffd23a }), f = new THREE.MeshBasicMaterial({ color: 0xffd23a, transparent: true, opacity: .13, side: THREE.DoubleSide, depthWrite: false }); for (const s of [-1, 1]) { const p = new THREE.Mesh(new THREE.CylinderGeometry(.14, .14, 6, 8), m); p.position.set(s * 6.2, 3, 0); g.add(p); } const b = new THREE.Mesh(new THREE.BoxGeometry(12.7, .3, .3), m); b.position.y = 6; g.add(b); const q = new THREE.Mesh(new THREE.PlaneGeometry(12.4, 6), f); q.position.y = 3; g.add(q); this.g.scene.add(g); this.cpN = Math.max(3, Math.round(this.c.len / 260)); }
-  dispose() { const s = this.g.scene; this.opp.forEach(o => s.remove(o.car.root)); s.remove(this.ln, this.gt); }
+  dispose() { const s = this.g.scene; this.opp.forEach(o => s.remove(o.car.root)); s.remove(this.ln, this.gt, this.sb); this.g.leben.fest = []; }
   get lap() { return Math.min(this.laps, Math.max(1, Math.floor(Math.max(0, this.prog) / this.c.len) + 1)); }
   update(dt) {
     const c = this.c, P = this.g.phys, m = this.g.map, was = this.t; this.t += dt; if (was < 0) { const a = Math.ceil(-was), b = Math.ceil(-this.t); if (a !== b && b < 4) this.g.count(b); }

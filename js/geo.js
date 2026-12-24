@@ -13,7 +13,7 @@ export class Geo {
     const x1 = b[0] - a[0], y1 = b[1] - a[1], z1 = b[2] - a[2], x2 = d[0] - a[0], y2 = d[1] - a[1], z2 = d[2] - a[2];
     let nx = y1 * z2 - z1 * y2, ny = z1 * x2 - x1 * z2, nz = x1 * y2 - y1 * x2; const l = Math.hypot(nx, ny, nz) || 1; nx /= l; ny /= l; nz /= l;
     const k = this.v(...a, nx, ny, nz, uv[0], uv[1], col); this.v(...b, nx, ny, nz, uv[2], uv[1], col); this.v(...c, nx, ny, nz, uv[2], uv[3], col); this.v(...d, nx, ny, nz, uv[0], uv[3], col);
-    this.i.push(k, k + 1, k + 2, k, k + 2, k + 3);
+    this.i.push(k, k + 1, k + 2, k + 3, k, k + 2); // beide Dreiecke enden auf derselben Ecke: „flat“-Werte gelten für die ganze Fläche
   }
   box(x, y, z, sx, sy, sz, col, yaw = 0, uv = WHITE_UV) { // Mittelpunkt unten
     const c = Math.cos(yaw), s = Math.sin(yaw), P = (a, b, e) => [x + a * c + e * s, y + b, z - a * s + e * c], X = sx / 2, Z = sz / 2;

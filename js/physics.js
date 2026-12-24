@@ -8,7 +8,7 @@ export class CarPhysics {
     // Gangstufen: letzter Gang erreicht Topspeed bei Nenndrehzahl
     const vt = spec.top / 3.6, v1 = spec.f1 ? 24 : 18; this.vg = Array.from({ length: spec.gears }, (_, i) => v1 * (vt * 1.03 / v1) ** (i / (spec.gears - 1)) );
     this.reset(0, 0, 0); }
-  reset(x, z, yaw, y) { Object.assign(this, { x, z, yaw, vx: 0, vy: 0, r: 0, steer: 0, y: y ?? this.m.h(x, z), vyy: 0, air: 0, gear: 0, rpm: this.s.idle, pitch: 0, roll: 0, gp: 0, gr: 0, slip: 0, spin: 0, ax: 0, ay: 0, acc: 0, hit: 0, scrape: 0, shiftT: 0, nitro: this.nitro ?? 0, off: 0, wheelRot: 0, brk: 0, fric: 1 }); this.m.surface(x, z, this.y + 1, this.surf); this.y = this.surf.y; }
+  reset(x, z, yaw, y) { Object.assign(this, { x, z, yaw, vx: 0, vy: 0, r: 0, steer: 0, y: y ?? this.m.h(x, z), vyy: 0, air: 0, gear: 0, rpm: this.s.idle, pitch: 0, roll: 0, gp: 0, gr: 0, slip: 0, spin: 0, ax: 0, ay: 0, acc: 0, hit: 0, scrape: 0, shiftT: 0, nitro: this.nitro ?? 0, off: 0, wheelRot: 0, brk: 0, fric: 1, boost: 0, draft: 0, rumble: 0, hv: 0, hvv: 0, pv: 0, rv: 0, wh: [0, 0, 0, 0] }); this.m.surface(x, z, this.y + 1, this.surf); this.y = this.surf.y; }
   get speed() { return Math.hypot(this.vx, this.vy); }
   // Weltgeschwindigkeit
   get wx() { return Math.sin(this.yaw) * this.vx + Math.cos(this.yaw) * this.vy; }
@@ -20,10 +20,14 @@ export class CarPhysics {
     this.m.surface(this.x, this.z, this.y, this.surf); this.under();
     while (this.acc >= DT) { this.acc -= DT; this.step(DT, inp); }
     if (world) this.walls(world);
-    // Aufbau: Nicken und Wanken folgen Beschleunigung, Lage dem Gelände
-    const k = 1 - Math.exp(-dt * 9), e = 1.3, sy = Math.sin(this.yaw), cy = Math.cos(this.yaw), h = (dx, dz) => this.m.surface(this.x + dx, this.z + dz, this.y + .3, TMP).y;
-    if (!this.air) { const f = h(sy * e, cy * e), b = h(-sy * e, -cy * e), l = h(cy * .8, -sy * .8), q = h(-cy * .8, sy * .8); this.gp += (Math.atan2(b - f, 2 * e) - this.gp) * k; this.gr += (Math.atan2(l - q, 1.6) - this.gr) * k; }
-    const soft = s.f1 ? .35 : 1; this.pitch += (clamp(-this.ax * .0042 * soft, -.06, .07) - this.pitch) * k; this.roll += (clamp(this.ay * .0048 * soft, -.075, .075) - this.roll) * k;
+    // Fahrwerk: Bodenhöhe unter jedem Rad legt die Lage fest, der Aufbau schwingt als Feder-Dämpfer-System nach
+    const k = 1 - Math.exp(-dt * 11), sy = Math.sin(this.yaw), cy = Math.cos(this.yaw), H = this.wh, e = s.wb / 2, q = this.b4 ||= [0, 0, 0, 0], race = this.surf.road >= 0 && this.m.ec[this.m.E[this.surf.road]] === C.RACE, amp = this.off > .3 ? .022 * Math.min(1, this.off) : .0022; let rum = 0;
+    if (!this.air) { for (let i = 0; i < 4; i++) { const a = i & 1 ? -.8 : .8, b = i < 2 ? e : -e, x = this.x + cy * a + sy * b, z = this.z - sy * a + cy * b, S = this.m.surface(x, z, this.y + .3, TMP), curb = race && S.rand > -.1 && S.rand < 1.2 && Math.sin((x + z) * 4.2) > 0 ? .03 : 0, r = (Math.sin(x * 1.7 + z * 2.3) + Math.sin(x * 4.1 - z * 3.7) * .6) * amp + curb; rum = Math.max(rum, Math.abs(r)); q[i] = S.y + r; }
+      const f = (q[0] + q[1]) / 2, b = (q[2] + q[3]) / 2, l = (q[0] + q[2]) / 2, r = (q[1] + q[3]) / 2, m = (f + b) / 2; this.gp += (Math.atan2(b - f, 2 * e) - this.gp) * k; this.gr += (Math.atan2(l - r, 1.6) - this.gr) * k;
+      for (let i = 0; i < 4; i++) { const plan = m + (i < 2 ? -1 : 1) * Math.tan(this.gp) * e + (i & 1 ? -1 : 1) * Math.tan(this.gr) * .8; H[i] += (clamp(q[i] - plan, -.07, .07) - H[i]) * Math.min(1, dt * 45); } } else for (let i = 0; i < 4; i++) H[i] += (-.07 - H[i]) * Math.min(1, dt * 9);
+    this.rumble = this.air ? 0 : rum * Math.min(1, this.speed / 12);
+    const w = s.f1 ? 24 : 12.5, D = 2 * w * (s.f1 ? .6 : .38), soft = s.f1 ? .32 : 1, pt = clamp(-this.ax * .0052 * soft, -.07, .085) + (H[2] + H[3] - H[0] - H[1]) / (4 * e), rt = clamp(this.ay * .0062 * soft, -.095, .095) + (H[0] + H[2] - H[1] - H[3]) / 3.2, ht = (H[0] + H[1] + H[2] + H[3]) / 4, n = 2, h = dt / n;
+    for (let i = 0; i < n; i++) { this.pv += ((pt - this.pitch) * w * w - D * this.pv) * h; this.pitch = clamp(this.pitch + this.pv * h, -.12, .12); this.rv += ((rt - this.roll) * w * w - D * this.rv) * h; this.roll = clamp(this.roll + this.rv * h, -.13, .13); this.hvv += ((ht - this.hv) * w * w - D * this.hvv) * h; this.hv = clamp(this.hv + this.hvv * h, -.07, .08); }
     this.wheelRot += this.vx / s.rw * dt + this.spin * dt * 40;
   }
   under() {
@@ -42,8 +46,10 @@ export class CarPhysics {
     const pw = s.kw * 1000 * (inp.nitro ? 1.38 : 1), vt = s.top / 3.6 * (inp.nitro ? 1.12 : 1) * (this.off ? 1 - this.off * .28 : 1);
     if (this.shiftT > 0) this.shiftT -= dt;
     const vgear = this.vg[this.gear]; if (this.shiftT <= 0 && !rev) { if (v > vgear * .985 && this.gear < s.gears - 1 && thr > .1) { this.gear++; this.shiftT = s.f1 ? .04 : .09; } else if (this.gear > 0 && v < this.vg[this.gear - 1] * (thr > .5 ? .74 : .6)) { this.gear--; this.shiftT = .06; } }
-    let F = 0; if (rev) F = -thr * m * 4.5 * (this.vx > -13 ? 1 : 0); else if (thr > 0 && this.shiftT <= 0) F = thr * Math.min(pw * .9 / Math.max(v, 7), mu * N * (s.awd ? 1.05 : .8)) * (v < vt ? 1 : 0);
-    const cd = s.kw * 1000 * .82 / (s.top / 3.6) ** 3; F -= Math.sign(this.vx) * (cd * v * v + m * (.12 + this.off * (1.2 + v * .055)));
+    // Drehmomentverlauf je Gang und Ladedruck (Hybrid und F1 füllen das Turboloch elektrisch)
+    this.boost += ((s.turbo ? thr * clamp(this.rpm / s.red * 1.7, .2, 1) : 0) - this.boost) * dt * (thr > .1 ? 3.2 : 9); const nx = this.rpm / s.red, kurve = Math.max(.8, 1 - 1.3 * (nx - .8) ** 2) * (s.turbo ? s.f1 || s.awd ? .95 + .05 * this.boost : .76 + .24 * this.boost : 1);
+    let F = 0; if (rev) F = -thr * m * 4.5 * (this.vx > -13 ? 1 : 0); else if (thr > 0 && this.shiftT <= 0) F = thr * Math.min(pw * .94 * kurve / Math.max(v, 7), mu * N * (s.awd ? 1.05 : .8)) * (v < vt ? 1 : 0);
+    const cd = s.kw * 1000 * .82 / (s.top / 3.6) ** 3; F -= Math.sign(this.vx) * (cd * v * v * (1 - .34 * this.draft) + m * (.12 + this.off * (1.2 + v * .055)));
     if (thr < .05 && !rev) F -= Math.sign(this.vx) * m * .9; // Motorbremse
     let B = br * mu * N * .96; if (inp.hand) B = Math.max(B, m * 3.4); const vmin = B * dt / m; this.brk = br;
     // Reifen
@@ -54,7 +60,8 @@ export class CarPhysics {
       const ax = F / m, bx = Math.sign(this.vx) * Math.min(Math.abs(this.vx), vmin), c = Math.cos(this.steer), sn = Math.sin(this.steer);
       const nvx = this.vx + (ax + this.vy * this.r * low - Math.abs(Fyf * sn) / m * .55 * dir) * dt - bx; let nvy = this.vy + ((Fyf * c + Fyr) / m - this.vx * this.r) * dt * low, nr = this.r + (this.a * Fyf * c - this.b * Fyr) / (m * this.a * this.b * 1.12) * dt * low;
       if (low < 1) { const kr = this.vx * Math.tan(this.steer) / s.wb, q = 1 - Math.exp(-dt * 26 * (1 - low)); nr += (kr - nr) * q; nvy += (kr * this.b - nvy) * q; }
-      nr *= 1 - dt * .9; this.ax += ((nvx - this.vx) / dt - this.vy * this.r - this.ax) * dt * 14; this.ay += (((Fyf + Fyr) / m) - this.ay) * dt * 14;
+      if (inp.hand && v > 7) nr += inp.steer * dt * 2.4; nr *= 1 - dt * .9; // Handbremse stellt das Heck an
+      this.ax += ((nvx - this.vx) / dt - this.vy * this.r - this.ax) * dt * 14; this.ay += (((Fyf + Fyr) / m) - this.ay) * dt * 14;
       // Hangabtrieb
       this.vx = nvx + Math.sin(this.gp) * G * .8 * dt; this.vy = nvy; this.r = nr;
       if (thr < .02 && br < .02 && Math.abs(this.vx) < .25) { this.vx *= .96; this.vy *= .9; this.r *= .9; }
@@ -62,7 +69,7 @@ export class CarPhysics {
     this.slip = low * Math.max(0, Math.max(Math.abs(ar) - .1, (Math.abs(af) - .15) * .6)); this.spin = !this.air && thr > .9 && v < 9 && !rev ? 1 - v / 9 : 0;
     this.yaw += this.r * dt; this.x += this.wx * dt; this.z += this.wz * dt;
     // Höhe: folgt der Fahrbahn, hebt über Kuppen ab
-    const gy = this.surf.y; if (this.air) { this.vyy -= G * dt; this.y += this.vyy * dt; if (this.y <= gy) { this.hit = Math.max(this.hit, clamp(-this.vyy / 12, 0, 1) * .6); this.y = gy; this.air = 0; this.vyy = 0; } else this.air += dt; }
+    const gy = this.surf.y; if (this.air) { this.vyy -= G * dt; this.y += this.vyy * dt; if (this.y <= gy) { this.hit = Math.max(this.hit, clamp(-this.vyy / 12, 0, 1) * .6); this.hvv += this.vyy * .35; this.y = gy; this.air = 0; this.vyy = 0; } else this.air += dt; }
     else { const vy = (gy - this.y) / dt; this.vyG = (this.vyG ?? 0) + (clamp(vy, -30, 30) - (this.vyG ?? 0)) * Math.min(1, dt * 25); if (gy < this.y - .22 && v > 12) { this.air = dt; this.vyy = clamp(this.vyG, -3, 6); } else this.y += (gy - this.y) * Math.min(1, dt * 30); }
     const want = rev ? s.idle + thr * (s.red - s.idle) * .4 : s.idle + (s.red - s.idle) * clamp(v / vgear, 0, 1.02) ** .8; const rv = v < 3 && inp.throttle > .1 ? s.idle + (s.red - s.idle) * .55 * inp.throttle : want; this.rpm += (clamp(rv, s.idle, s.red) - this.rpm) * Math.min(1, dt * (this.shiftT > 0 ? 30 : 16));
   }

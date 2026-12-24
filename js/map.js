@@ -135,7 +135,7 @@ export class GameMap {
   }
   // Oberfläche unter (x,z) für ein Objekt auf Höhe y: {y, road: Segment | -1, d, nearest benannte Straße}
   surface(x, z, y, out = {}) {
-    const base = this.h(x, z); let top = base, road = -1, rd = 1e9, near = -1, nd = 40;
+    const base = this.h(x, z); let top = base, road = -1, rd = 1e9, near = -1, nd = 40, geh = 0;
     for (const c of this.touching(x, z, 16)) for (const k of this.segs[c]) {
       const e = this.E[k], cl = this.ec[e];
       if (cl > C.TRACK && cl !== C.RACE && cl !== C.PEDESTRIAN && cl !== C.CYCLE) continue;
@@ -147,9 +147,10 @@ export class GameMap {
         if (l > .05 && sy > top) top = sy;
         if (d - hw < rd) { rd = d - hw; road = k; }
       }
+      if (this.ef[e] & F.SIDEWALK && cl <= C.LIVING && l < .1) { if (d < hw) geh = -1; else if (d < hw + 1.7 && !geh) geh = 1; } // Gehweg: 8 cm Bordstein
       if (this.en[e] && d - hw < nd) { nd = d - hw; near = k; }
     }
-    out.y = top; out.road = road; out.near = near; return out;
+    out.y = top + (geh > 0 ? .08 : 0); out.rand = rd; out.road = road; out.near = near; return out;
   }
   nearestSeg(x, z, ok = c => c <= C.LIVING, r = 1) {
     let best = -1, bd = 1e9;

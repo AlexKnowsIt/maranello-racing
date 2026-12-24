@@ -2,14 +2,16 @@
 import * as THREE from 'three';
 import { C, F } from './map.js';
 import { trafficGeos } from './cars.js';
+import { poolTex } from './textures.js';
 const V = [34, 27, 21, 16.5, 14, 13, 9.5, 6], COL = ['#d9dadb', '#8c9196', '#2b2f34', '#eceae4', '#6b1f1c', '#27476b', '#a9adb0', '#4b5a45', '#b8a37e', '#d3b83a', '#3f6f8f'];
 
 export class Traffic {
   constructor(map, scene, n) {
     this.m = map; this.N = n; this.cars = []; this.on = true;
-    const mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .4, metalness: .15 }); this.mat = mat;
+    const mat = this.mat = new THREE.MeshPhysicalMaterial({ vertexColors: true, roughness: .42, metalness: .1, clearcoat: .8, clearcoatRoughness: .08 }), L = this.licht = { value: 0 }; // Leuchten stecken als Übersteuerung in den Eckfarben
+    mat.onBeforeCompile = s => { s.uniforms.uL = L; s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying float vLm;').replace('#include <color_vertex>', '#include <color_vertex>\nvLm = color.r>1.8 ? 1. : color.r>.55&&color.g<.05 ? 2. : 0.;'); s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uL; varying float vLm;').replace('#include <emissivemap_fragment>', 'if(vLm>1.5) totalEmissiveRadiance += vec3(1.,.02,.01)*(.15+uL*1.6); else if(vLm>.5) totalEmissiveRadiance += vec3(1.,.93,.78)*(.1+uL*5.);'); };
     this.meshes = trafficGeos().map(g => { const q = new THREE.InstancedMesh(g, mat, n); q.castShadow = q.receiveShadow = true; q.frustumCulled = false; q.count = 0; scene.add(q); return q; });
-    this.beams = new THREE.InstancedMesh(new THREE.PlaneGeometry(1.9, 7).rotateX(-Math.PI / 2).translate(0, 0, 5.6), new THREE.MeshBasicMaterial({ color: 0xffe9b8, transparent: true, opacity: .16, blending: THREE.AdditiveBlending, depthWrite: false }), n); this.beams.frustumCulled = false; this.beams.visible = false; scene.add(this.beams);
+    this.beams = new THREE.InstancedMesh(new THREE.PlaneGeometry(4.6, 15).rotateX(-Math.PI / 2).translate(0, 0, 8.4), new THREE.MeshBasicMaterial({ map: poolTex(), color: 0xffe9b8, transparent: true, opacity: .3, blending: THREE.AdditiveBlending, depthWrite: false }), n); this.beams.frustumCulled = false; this.beams.visible = false; scene.add(this.beams);
   }
   clear() { this.cars.length = 0; }
   spawn(px, pz, close) {
