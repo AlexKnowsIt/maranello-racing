@@ -22,7 +22,7 @@ export class Course {
   constructor(map, def) {
     this.def = def; const race = c => c === C.RACE, road = c => c <= C.RESIDENTIAL, serv = c => c <= C.SERVICE; let p;
     if (def.race) { const v = map.adj.findIndex(a => a.length && map.ec[a[0]] === C.RACE), e0 = map.ec.findIndex(c => c === C.RACE); p = []; let e = e0; do { for (let k = map.es[e] + (p.length ? 1 : 0); k < map.es[e + 1]; k++) p.push([map.X[k], map.Z[k], map.L[k], 5]); e = map.adj[map.eb[e]].find(q => map.ea[q] === map.eb[e]); } while (e !== e0 && e !== undefined); }
-    else if (def.factory) { const a = map.path([[545, 72, 1], [60, -40, 1], [22, -45, 1], [-8, -72, 1], [-8, -92, 1]], serv) || [], raw = [[-9, -101], [-18, -107], [-80, -127], [-155, -152], [-163, -150], [-164, -132]], b = map.path([[-160, -110, 1], [-155, 50]], serv) || []; p = [...a, ...raw.map(q => [...q, 0, 4]), ...b]; }
+    else if (def.factory) { const a = map.path([[545, 72, 1], [60, -40, 1], [22, -45, 1], [-8, -72, 1], [-8, -92, 1]], serv) || [], raw = [[-9, -101], [-18, -107], [-80, -127], [-153, -150], [-159.5, -146], [-164, -136], [-171.5, -126], [-172, -114], [-164, -107.5], [-151, -106]], b = map.path([[-160, -110, 1], [-155, 50]], serv) || []; p = [...a, ...raw.map(q => [...q, 0, 4]), ...b]; }
     else p = map.path(def.w, def.serv ? serv : road, def.laps > 1);
     if (!p) { this.fail = true; return; } this.loop = def.laps > 1; if (this.loop && Math.hypot(p[0][0] - p.at(-1)[0], p[0][1] - p.at(-1)[1]) < 3) p.pop();
     // Schleifen entfernen (Route fährt in eine Sackgasse und zurück) und gleichmäßig alle 4 m abtasten

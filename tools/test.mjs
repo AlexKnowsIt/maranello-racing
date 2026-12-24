@@ -19,6 +19,7 @@ for (const k of [...used, ...PLACES.map(p => 'p.' + p[0]), ...RACES.map(r => 'r.
 for (const d of RACES) {
   const c = new Course(m, d); assert.ok(!c.fail && c.len > 400, d.id);
   for (let i = 0; i < c.n; i++) { const b = m.inBuilding(c.x[i], c.z[i]); assert.ok(!b || b === m.hall || b.open || c.lift[i] > 2, `${d.id}: Gebäude bei ${c.x[i] | 0}, ${c.z[i] | 0}`); }
+  { let rein = 0, vor = null; for (let i = 0; i < c.n; i++) { const b = m.inBuilding(c.x[i], c.z[i]) === m.hall; if (b && vor === false) rein++; vor = b; } assert.ok(rein <= 1, `${d.id}: Linie führt durch die Hallenwand`); }
 }
 
 // Der im Datenbau ergänzte Durchgang am Ende der Wohnstraße ist befahrbar und wird von Routen genutzt

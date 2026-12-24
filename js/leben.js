@@ -13,7 +13,8 @@ function figur() { // teil: 0 fest, 1 Hemd, 2 Hose; glied: Drehpunkt-Höhe (0 = 
 export class Leben {
   constructor(map, scene, n, zeit) {
     this.m = map; this.n = n; this.L = []; this.fest = []; this.max = n + 90; const mat = new THREE.MeshLambertMaterial({ vertexColors: true });
-    mat.onBeforeCompile = s => { s.uniforms.uT = zeit; s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec3 teil; attribute vec3 gang; uniform float uT;') // gang = Schwung, Phase, 1 = Arme hoch
+    mat.onBeforeCompile = s => { s.uniforms.uT = zeit; s.fragmentShader = s.fragmentShader.replace('#include <opaque_fragment>', 'outgoingLight = min(outgoingLight, outgoingLight/(.55+.45*max(outgoingLight.r,1.)));\n#include <opaque_fragment>'); // im Scheinwerfer nicht überstrahlen
+      s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec3 teil; attribute vec3 gang; uniform float uT;') // gang = Schwung, Phase, 1 = Arme hoch
       .replace('#include <color_vertex>', 'vColor.rgb = teil.x<.5 ? color*(teil.y<.5||teil.y>1. ? .55+.75*fract(gang.y*1.7) : 1.) : teil.x<1.5 ? instanceColor : mix(vec3(.035,.05,.09), instanceColor.zxy*.35+.03, step(.45,fract(gang.y*3.1)));')
       .replace('#include <begin_vertex>', `vec3 transformed = position; if (teil.y>0.) { float arm = step(1.,teil.y), w = sin(uT*8.6+gang.y*9.)*gang.x*teil.z*(arm>.5?.55:.62); if (gang.z>.5&&arm>.5) w = 2.75+sin(uT*7.+gang.y*20.+teil.z)*.35; vec3 q = position-vec3(0.,teil.y,0.); float c=cos(w), s=sin(w); transformed = vec3(q.x, c*q.y+s*q.z, -s*q.y+c*q.z)+vec3(0.,teil.y,0.); }
         transformed.y += (gang.z>.5 ? max(0.,sin(uT*6.+gang.y*30.))*.12 : abs(sin(uT*8.6+gang.y*9.))*.025*gang.x); transformed *= .93+.13*fract(gang.y*5.3);`); };

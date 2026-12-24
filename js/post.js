@@ -36,7 +36,8 @@ void main(){ vec3 c=texture2D(t,uv0).rgb; float ign=fract(52.9829189*fract(dot(g
   c+=(fract(sin(dot(gl_FragCoord.xy+zeit,vec2(12.9898,78.233)))*43758.5453)-.5)*.011; gl_FragColor=vec4(c,1.); }`;
 
 export class Post {
-  static ok(r) { return r.capabilities.isWebGL2 && r.extensions.has('EXT_color_buffer_float'); }
+  static ok(r) { return r.extensions.has('EXT_color_buffer_float') || r.extensions.has('EXT_color_buffer_half_float'); } // iPhones melden oft nur die zweite
+  geht() { const r = this.r, g = r.getContext(); this.size(64, 64); r.setRenderTarget(this.main); r.clear(); const k = g.checkFramebufferStatus(g.FRAMEBUFFER) === g.FRAMEBUFFER_COMPLETE; r.setRenderTarget(null); return k; } // Probelauf: sonst direktes Bild ohne Nachbearbeitung
   constructor(r, q) {
     this.r = r; this.q = q; this.ao = q.ao; this.cam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1); this.sc = new THREE.Scene();
     const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute([-1, -1, 0, 3, -1, 0, -1, 3, 0], 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute([0, 0, 2, 0, 0, 2], 2)); this.tri = new THREE.Mesh(g); this.tri.frustumCulled = false; this.sc.add(this.tri);

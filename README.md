@@ -19,7 +19,7 @@ Du startest vor dem Werkstor und fährst, wohin du willst: durch Maranello, Fior
 
 ![Kreisel an der Via Nazionale mit Pferd, Kirche San Biagio und Wohnhäusern](docs/zentrum.jpg)
 
-Im Zentrum sind Kreisel, San Biagio, Rathaus, Auditorium und Museumsvorplatz eigens nachgebaut.
+Im Zentrum sind Kreisel, San Biagio, Rathaus, Auditorium und Museumsvorplatz eigens nachgebaut. Auf den Gehwegen sind Passanten unterwegs, vor den Läden stehen Cafétische. Fußgänger weichen immer aus, angefahren wird niemand.
 
 Unterwegs gibt es Punkte und Boost:
 
@@ -37,7 +37,7 @@ Mit den Punkten steigst du vom Praktikanten bis zum Campione auf (ab 90.000 Punk
 
 ### Rennen
 
-Eine Linie auf der Straße zeigt den Weg und färbt sich orange und rot, wenn du bremsen solltest. Gegen Gegner zählt der Platz, sonst die Zeit. Zu gewinnen gibt es Gold, Silber und Bronze.
+Eine Linie auf der Straße zeigt den Weg und färbt sich orange und rot, wenn du bremsen solltest. Gegen Gegner zählt der Platz, sonst die Zeit. Zu gewinnen gibt es Gold, Silber und Bronze. Dicht hinter einem Gegner fährst du im Windschatten: weniger Luftwiderstand und etwas Boost.
 
 | Rennen | Strecke | Gegen |
 | --- | --- | --- |
@@ -81,13 +81,13 @@ Alle fünf sind eigene Entwürfe ohne Originalnamen und Logos. Sie unterscheiden
 | ![Maranello im Abendlicht](docs/abend.jpg) | ![Werkstor bei Nacht](docs/nacht.jpg) |
 | Goldene Stunde | Nacht mit Scheinwerfern und beleuchteten Fenstern |
 
-Im Menü lassen sich Tageszeit (Tag, goldene Stunde, Nacht), Verkehrsdichte, Grafikstufe und Ton einstellen. Die Sprache wechselt oben zwischen Deutsch, Italienisch und Englisch, auch per Link mit `?lang=de`, `?lang=it` oder `?lang=en`. Ruckelt es, hilft die Grafikstufe „Niedrig“.
+Im Menü lassen sich Tageszeit (Tag, goldene Stunde, Nacht), Verkehrsdichte, Grafikstufe und Ton einstellen. Die Sprache wechselt oben zwischen Deutsch, Italienisch und Englisch, auch per Link mit `?lang=de`, `?lang=it` oder `?lang=en`. Ruckelt es, senkt das Spiel zuerst selbst die Auflösung und schaltet Effekte ab. Danach hilft die Grafikstufe „Niedrig“.
 
 ### Handy und Tablet
 
 ![Ansicht auf dem Handy mit Touch-Tasten](docs/handy.jpg)
 
-Auf Touch-Geräten erscheinen Tasten für Lenken, Gas, Bremse, Handbremse (H) und Boost (B). Am besten im Querformat spielen.
+Auf Touch-Geräten erscheinen links eine stufenlose Lenkfläche (Finger nach links oder rechts ziehen) und rechts Tasten für Gas, Bremse, Handbremse (H) und Boost (B). Am besten im Querformat spielen.
 
 ## Steuerung
 
@@ -104,6 +104,8 @@ Auf Touch-Geräten erscheinen Tasten für Lenken, Gas, Bremse, Handbremse (H) un
 | Tageszeit | L | |
 | Menü | Esc | Start |
 
+Gamepads vibrieren bei Stößen, Randsteinen und rutschenden Reifen, sofern Browser und Gerät das unterstützen.
+
 ## Entwickeln
 
 Es gibt keinen Build-Schritt. Statischer Server im Projektordner genügt:
@@ -118,6 +120,8 @@ npm test    # Karte, Strecken, Physik, Übersetzungen (Node ab 22.15)
 | `js/main.js` | Spielablauf, Eingabe, Kamera |
 | `js/map.js` | Straßennetz, Höhen, Untergrund, Routen (ohne three.js) |
 | `js/world.js`, `js/textures.js`, `js/env.js` | Gelände, Straßen, Häuser, Himmel, Licht; Nachladen in 240-m-Kacheln |
+| `js/post.js` | Bildnachbearbeitung: HDR, Umgebungsverdeckung, Bloom, Bewegungsunschärfe |
+| `js/gras.js`, `js/leben.js` | Gras rund um das Auto; Passanten und Zuschauer |
 | `js/detail.js`, `js/geo.js` | Balkone, Zäune, Vorgärten, geparkte Autos, Bäume; Hilfen zum Netzbau |
 | `js/landmarks.js` | Wahrzeichen und Orte |
 | `js/cars.js`, `js/physics.js` | Automodelle und Fahrphysik |

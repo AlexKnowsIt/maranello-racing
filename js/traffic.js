@@ -11,7 +11,7 @@ export class Traffic {
     const mat = this.mat = new THREE.MeshPhysicalMaterial({ vertexColors: true, roughness: .42, metalness: .1, clearcoat: .8, clearcoatRoughness: .08 }), L = this.licht = { value: 0 }; // Leuchten stecken als Übersteuerung in den Eckfarben
     mat.onBeforeCompile = s => { s.uniforms.uL = L; s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying float vLm;').replace('#include <color_vertex>', '#include <color_vertex>\nvLm = color.r>1.8 ? 1. : color.r>.55&&color.g<.05 ? 2. : 0.;'); s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform float uL; varying float vLm;').replace('#include <emissivemap_fragment>', 'if(vLm>1.5) totalEmissiveRadiance += vec3(1.,.02,.01)*(.15+uL*1.6); else if(vLm>.5) totalEmissiveRadiance += vec3(1.,.93,.78)*(.1+uL*5.);'); };
     this.meshes = trafficGeos().map(g => { const q = new THREE.InstancedMesh(g, mat, n); q.castShadow = q.receiveShadow = true; q.frustumCulled = false; q.count = 0; scene.add(q); return q; });
-    this.beams = new THREE.InstancedMesh(new THREE.PlaneGeometry(4.6, 15).rotateX(-Math.PI / 2).translate(0, 0, 8.4), new THREE.MeshBasicMaterial({ map: poolTex(), color: 0xffe9b8, transparent: true, opacity: .3, blending: THREE.AdditiveBlending, depthWrite: false }), n); this.beams.frustumCulled = false; this.beams.visible = false; scene.add(this.beams);
+    this.beams = new THREE.InstancedMesh(new THREE.PlaneGeometry(4.6, 15).rotateX(-Math.PI / 2).translate(0, 0, 8.4), new THREE.MeshBasicMaterial({ map: poolTex(), color: 0xffe9b8, transparent: true, opacity: .3, blending: THREE.AdditiveBlending, depthWrite: false }), n + 1); this.beams.frustumCulled = false; this.beams.visible = false; scene.add(this.beams);
   }
   clear() { this.cars.length = 0; }
   spawn(px, pz, close) {
@@ -47,8 +47,9 @@ export class Traffic {
       else if (c.nm === 1 && d2 > 60) { miss++; c.nm = 0; } else if (d2 > 900) c.nm = 0;
     }
     const cnt = [0, 0, 0]; this.cars.forEach((c, i) => { E.set(0, c.yaw, 0); M.compose(p.set(c.x, c.y, c.z), q.setFromEuler(E), one); const me = this.meshes[c.t], k = cnt[c.t]++; me.setMatrixAt(k, M); me.setColorAt(k, c.col); p.y += .16; M.setPosition(p); this.beams.setMatrixAt(i, M); });
-    this.meshes.forEach((me, i) => { me.count = cnt[i]; me.instanceMatrix.needsUpdate = true; if (me.instanceColor) me.instanceColor.needsUpdate = true; }); this.beams.count = this.cars.length; this.beams.instanceMatrix.needsUpdate = true;
+    this.meshes.forEach((me, i) => { me.count = cnt[i]; me.instanceMatrix.needsUpdate = true; if (me.instanceColor) me.instanceColor.needsUpdate = true; }); E.set(P.gp, P.yaw, 0, 'YXZ'); M.compose(p.set(P.x, P.y + .2, P.z), q.setFromEuler(E), breit); this.beams.setMatrixAt(this.cars.length, M); E.order = 'XYZ'; this.beams.count = this.cars.length + 1; // letzter Lichtkegel: eigenes Auto
+    this.beams.instanceMatrix.needsUpdate = true;
     return { hit, miss };
   }
 }
-const O = {}, M = new THREE.Matrix4(), E = new THREE.Euler(), q = new THREE.Quaternion(), p = new THREE.Vector3(), one = new THREE.Vector3(1, 1, 1);
+const O = {}, M = new THREE.Matrix4(), E = new THREE.Euler(), q = new THREE.Quaternion(), p = new THREE.Vector3(), one = new THREE.Vector3(1, 1, 1), breit = new THREE.Vector3(1.9, 1, 2.3);
